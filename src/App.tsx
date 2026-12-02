@@ -48,6 +48,8 @@ import AdminProductsPage from "admin/products/AdminProductsPage";
 import AdminTopicsPage from "admin/topics/AdminTopicsPage";
 import AdminRemotecisPage from "admin/remotecis/AdminRemotecisPage";
 import AdminFeedersPage from "admin/feeders/AdminFeedersPage";
+import AdminWebhooksPage from "admin/webhooks/AdminWebhooksPage";
+import AdminEventPermissionsPage from "admin/eventPermissions/AdminEventPermissionsPage";
 
 export default function App() {
   return (
@@ -133,6 +135,11 @@ export default function App() {
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="remotecis" element={<AdminRemotecisPage />} />
               <Route path="feeders" element={<AdminFeedersPage />} />
+              <Route path="webhooks" element={<AdminWebhooksPage />} />
+              <Route
+                path="event-permissions"
+                element={<AdminEventPermissionsPage />}
+              />
             </Route>
           </Route>
           <Route path="*" element={<Page404 />} />
