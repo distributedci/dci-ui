@@ -70,6 +70,7 @@ function Sidebar({ isNavOpen }: SidebarProps) {
   ) : (
     <Nav aria-label="Nav">
       <NavGroup title="DCI">
+        <DCINavItem to="/certifications">Certification</DCINavItem>
         <DCINavItem to="/analytics">Analytics</DCINavItem>
         <DCINavItem to="/jobs">Jobs</DCINavItem>
         <DCINavItem to="/products">Products</DCINavItem>

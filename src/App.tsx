@@ -38,6 +38,8 @@ import ComponentPage from "topics/component/ComponentPage";
 import ComponentsPage from "components/ComponentsPage";
 import RemotecisPage from "remotecis/RemotecisPage";
 import NotificationsPage from "notifications/NotificationsPage";
+import CertificationPage from "certifications/CertificationPage";
+import ScanReportPage from "certifications/ScanReportPage";
 
 import AdminPage from "admin/AdminPage";
 import AdminTeamsPage from "admin/teams/AdminTeamsPage";
@@ -65,6 +67,11 @@ export default function App() {
           </Route>
           <Route element={<AuthenticatedPage />}>
             <Route element={<NonPrivilegedUserOutlet />}>
+              <Route path="certifications" element={<CertificationPage />} />
+              <Route
+                path="certifications/:certification_id/scans/vulnerabilities/:scan_id/reports/:report_id?"
+                element={<ScanReportPage />}
+              />
               <Route path="analytics">
                 <Route index element={<AnalyticsPage />} />
                 <Route
