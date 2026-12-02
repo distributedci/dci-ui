@@ -20,6 +20,7 @@ function _parseWhere(
       const value = rest.join(":");
       switch (key) {
         case "name":
+        case "organization_name":
         case "display_name":
         case "team_id":
         case "pipeline_id":
@@ -138,6 +139,7 @@ type FlexibleFilters = Partial<Filters> & { [key: string]: unknown };
 
 export function createSearchFromFilters(
   partialFilters: FlexibleFilters,
+  { encodeValues = false }: { encodeValues?: boolean } = {},
 ): string {
   const filters = {
     ...getDefaultFilters(),
@@ -149,6 +151,7 @@ export function createSearchFromFilters(
     if (
       [
         "name",
+        "organization_name",
         "display_name",
         "email",
         "sso_username",
@@ -183,6 +186,9 @@ export function createSearchFromFilters(
   }
 
   return `?${Object.entries(finalFilters)
-    .map(([key, value]) => `${key}=${value}`)
+    .map(
+      ([key, value]) =>
+        `${key}=${encodeValues ? encodeURIComponent(String(value)) : value}`,
+    )
     .join("&")}`;
 }

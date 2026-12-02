@@ -358,3 +358,20 @@ describe("offset limit", () => {
     expect(pageAndLimitToOffset(0, 100)).toBe(0);
   });
 });
+
+test("organization filters are opt-in and do not affect existing defaults", () => {
+  expect(
+    parseFiltersFromSearch("?where=organization_name:DCI").organization_name,
+  ).toBe("DCI");
+  expect(
+    createSearchFromFilters({ organization_name: "DCI", state: null }),
+  ).toBe("?limit=20&offset=0&sort=-created_at&where=organization_name:DCI");
+  expect(
+    new URLSearchParams(
+      createSearchFromFilters(
+        { organization_name: "DCI & Co", state: null },
+        { encodeValues: true },
+      ),
+    ).get("where"),
+  ).toBe("organization_name:DCI & Co");
+});
