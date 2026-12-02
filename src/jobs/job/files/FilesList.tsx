@@ -17,12 +17,14 @@ import FileSaver from "file-saver";
 import { Table, Thead, Tr, Th, Tbody } from "@patternfly/react-table";
 import { getFileContentAsBlob } from "./filesApi";
 import { humanizeBytes } from "services/bytes";
+import { useAuth } from "auth/authSelectors";
 
 interface FilesListProps {
   job: IEnhancedJob;
 }
 
 export default function FilesList({ job }: FilesListProps) {
+  const { currentUser } = useAuth();
   const filesNotAssociatedWithJobState = sortByName(
     job.files.filter((f) => f.jobstate_id === null),
   );
@@ -78,7 +80,10 @@ export default function FilesList({ job }: FilesListProps) {
                   const zip = new JSZip();
                   for (let i = 0; i < filesFiltered.length; i++) {
                     const file = filesFiltered[i];
-                    const blob = await getFileContentAsBlob(file);
+                    const blob = await getFileContentAsBlob(
+                      file,
+                      currentUser?.team?.id ?? null,
+                    );
                     zip.file(file.name, blob);
                   }
                   zip
