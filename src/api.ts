@@ -10,7 +10,7 @@ import { type Filters } from "types";
 import { createSearchFromFilters } from "./services/filters";
 import { Mutex } from "async-mutex";
 import { manager } from "auth/sso";
-import { getDefaultTeam } from "admin/teams/teamLocalStorage";
+import type { RootState } from "store";
 
 export const baseUrl =
   import.meta.env.VITE_BACKEND_HOST || "https://api.distributed-ci.io";
@@ -19,15 +19,18 @@ const mutex = new Mutex();
 
 const baseQuery = fetchBaseQuery({
   baseUrl: `${baseUrl}/api/v1`,
-  prepareHeaders: (headers, { endpoint }) => {
+  prepareHeaders: (headers, { endpoint, getState }) => {
     const token = getToken();
     if (token && !headers.has("authorization")) {
       headers.set("authorization", `${token.type} ${token.value}`);
     }
     headers.set("Content-Type", "application/json");
-    const team = getDefaultTeam();
+    const team = (getState() as RootState).auth.currentUser?.team;
+    // Keep the full team list available to the team selector via /identity.
     if (team && endpoint !== "getCurrentUser") {
       headers.set("X-Dci-Team-Id", team.id);
+    } else {
+      headers.delete("X-Dci-Team-Id");
     }
     return headers;
   },

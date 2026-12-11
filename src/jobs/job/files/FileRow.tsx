@@ -14,6 +14,7 @@ import { Tr, Td } from "@patternfly/react-table";
 import { useState } from "react";
 import { getFileContentAsBlob } from "./filesApi";
 import { humanizeBytes } from "services/bytes";
+import { useAuth } from "auth/authSelectors";
 
 interface FileRowProps {
   file: IFile;
@@ -21,6 +22,7 @@ interface FileRowProps {
 
 export default function FileRow({ file }: FileRowProps) {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const isText = isATextFile(file);
   return (
@@ -46,7 +48,7 @@ export default function FileRow({ file }: FileRowProps) {
           icon={isLoading ? <RotatingSpinnerIcon /> : <FileDownloadIcon />}
           onClick={() => {
             setIsLoading(true);
-            getFileContentAsBlob(file)
+            getFileContentAsBlob(file, currentUser?.team?.id ?? null)
               .then((blob) => FileSaver.saveAs(blob, `${file.name}`))
               .finally(() => setIsLoading(false));
           }}
