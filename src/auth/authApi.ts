@@ -1,6 +1,7 @@
 import type { ICurrentUser, IIdentity, IIdentityTeam } from "types";
 import { api } from "api";
 import {
+  changeCurrentTeam,
   getDefaultTeam,
   removeDefaultTeam,
 } from "admin/teams/teamLocalStorage";
@@ -55,30 +56,14 @@ export function buildCurrentUser(
       hasAdminPrivileges: _hasAdminPrivilege(team),
       displayName: _getDisplayName(team),
     }));
-  const firstTeam = teams.length === 0 ? null : teams[0];
   const team =
-    defaultTeam && defaultTeam.id in identity.teams
-      ? {
-          ...defaultTeam,
-          hasAdminPrivileges: _hasAdminPrivilege(defaultTeam),
-          displayName: _getDisplayName(defaultTeam),
-        }
-      : firstTeam;
+    teams.find((team) => team.id === defaultTeam?.id) ?? teams[0] ?? null;
   return {
     ...identity,
     teams,
     team,
     ...buildShortcut(team),
   };
-}
-
-function getDefaultTeamWithIdentity(identity: IIdentity) {
-  const defaultTeam = getDefaultTeam();
-  if (defaultTeam && defaultTeam.id in identity.teams) {
-    return defaultTeam;
-  }
-  removeDefaultTeam();
-  return null;
 }
 
 export const authApi = api
@@ -88,9 +73,16 @@ export const authApi = api
       getCurrentUser: builder.query<ICurrentUser, void>({
         query: () => "/identity",
         transformResponse: (response: { identity: IIdentity }) => {
-          const identity = response.identity;
-          const defaultTeam = getDefaultTeamWithIdentity(identity);
-          return buildCurrentUser(identity, defaultTeam);
+          const currentUser = buildCurrentUser(
+            response.identity,
+            getDefaultTeam(),
+          );
+          if (currentUser.team) {
+            changeCurrentTeam(currentUser.team);
+          } else {
+            removeDefaultTeam();
+          }
+          return currentUser;
         },
         transformErrorResponse: () => undefined,
       }),

@@ -25,11 +25,14 @@ export const { useGetFileContentQuery, useGetFileQuery } = api
     }),
   });
 
-export async function getFileContentAsBlob(file: IFile) {
+export async function getFileContentAsBlob(file: IFile, teamId: string | null) {
   const token = getToken();
   const headers = new Headers();
   if (token) {
     headers.append("Authorization", `${token.type} ${token.value}`);
+  }
+  if (teamId) {
+    headers.set("X-Dci-Team-Id", teamId);
   }
   const response = await fetch(`${baseUrl}/api/v1/files/${file.id}/content`, {
     method: "GET",

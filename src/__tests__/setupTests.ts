@@ -1,7 +1,6 @@
 import "@testing-library/jest-dom";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { server } from "./node";
 import { beforeAll, afterEach, afterAll, vi } from "vitest";
 
 beforeAll(() => server.listen());
@@ -40,6 +39,10 @@ export const localStorageMock = (function () {
 })();
 
 global.localStorage = localStorageMock;
+
+// MSW checks localStorage while its cookie store is initialized. Import it
+// after installing the mock to avoid Node's experimental localStorage getter.
+const { server } = await import("./node");
 
 window.matchMedia =
   window.matchMedia ||
