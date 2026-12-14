@@ -57,6 +57,8 @@ function Sidebar({ isNavOpen }: SidebarProps) {
       <NavGroup title="Administration">
         <DCINavItem to="/admin/teams">Teams</DCINavItem>
         <DCINavItem to="/admin/users">Users</DCINavItem>
+        <DCINavItem to="/admin/webhooks">GitHub webhooks</DCINavItem>
+        <DCINavItem to="/admin/event-permissions">Event permissions</DCINavItem>
         {currentUser.isSuperAdmin && (
           <>
             <DCINavItem to="/admin/products">Products</DCINavItem>
