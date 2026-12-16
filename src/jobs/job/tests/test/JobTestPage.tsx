@@ -10,12 +10,15 @@ import { BlinkLogo, EmptyState } from "ui";
 import TestSuites from "./TestSuites";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useGetJunitQuery } from "../testsApi";
+import { useJob } from "../../jobContext";
 
 export default function JobTestPage() {
   const { file_id } = useParams();
+  const { job } = useJob();
   const { data: junit, isLoading } = useGetJunitQuery(
     file_id ? file_id : skipToken,
   );
+  const test = job.tests.find((t) => t.file_id === file_id);
 
   if (isLoading) {
     return (
@@ -35,7 +38,7 @@ export default function JobTestPage() {
         <CardBody>
           <EmptyState
             title="JUnit not found"
-            info={`There is no junit file with id ${file_id}`}
+            info={`There is no junit file for ${test?.name || file_id}`}
           />
         </CardBody>
       </Card>
@@ -47,7 +50,7 @@ export default function JobTestPage() {
       <CardBody>
         <Content className="pf-v6-u-mb-md">
           <Content component={ContentVariants.h2}>
-            Test suites for file id: {file_id}
+            Test suites for {test?.name || file_id}
           </Content>
         </Content>
         {junit !== null && <TestSuites junit={junit} />}
