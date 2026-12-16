@@ -53,6 +53,13 @@ const formatBios = (hardware: IHardware) => {
   return parts.length > 0 ? parts.join(" ") : "N/A";
 };
 
+const formatBMC = (hardware: IHardware) => {
+  const parts: string[] = [];
+  if (hardware.bmc?.vendor) parts.push(hardware.bmc.vendor);
+  if (hardware.bmc?.version) parts.push(hardware.bmc.version);
+  return parts.length > 0 ? parts.join(" ") : "N/A";
+};
+
 const formatCPU = (hardware: IHardware): string => {
   const parts: string[] = [];
   if (hardware.cpu_model) parts.push(hardware.cpu_model);
@@ -98,6 +105,12 @@ function HardwareSection({ hardware }: { hardware: IHardware }) {
         <DescriptionListTerm>BIOS</DescriptionListTerm>
         <DescriptionListDescription>
           {formatBios(hardware)}
+        </DescriptionListDescription>
+      </DescriptionListGroup>
+      <DescriptionListGroup>
+        <DescriptionListTerm>BMC</DescriptionListTerm>
+        <DescriptionListDescription>
+          {formatBMC(hardware)}
         </DescriptionListDescription>
       </DescriptionListGroup>
       <DescriptionListGroup>
@@ -228,7 +241,9 @@ export default function JobHardwareNode({ node }: { node: INode }) {
               {node.name}
             </div>
             <div>
-              <SeeHardwareDataModal node={node} />
+              {node.hardware !== null && (
+                <SeeHardwareDataModal name={node.name} hardware={node.hardware} />
+              )}
             </div>
           </div>
         </Content>

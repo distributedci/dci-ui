@@ -62,7 +62,7 @@ export function compareBasicHardware(nodes: INode[]): string[] {
   const differences: string[] = [];
   const hardwareList = nodes
     .map((node) => node.hardware)
-    .filter((h) => h !== null);
+    .filter((h): h is IHardware => h !== null);
 
   if (hardwareList.length < 2) return differences;
 
@@ -109,7 +109,7 @@ export function compareDisks(nodes: INode[]): string[] {
   const differences: string[] = [];
   const hardwareList = nodes
     .map((node) => node.hardware)
-    .filter((h) => h !== null);
+    .filter((h): h is IHardware => h !== null);
 
   if (hardwareList.length < 2) return differences;
 
@@ -160,7 +160,7 @@ export function compareNetworkCards(nodes: INode[]): string[] {
   const differences: string[] = [];
   const hardwareList = nodes
     .map((node) => node.hardware)
-    .filter((h) => h !== null);
+    .filter((h): h is IHardware => h !== null);
 
   if (hardwareList.length < 2) return differences;
 

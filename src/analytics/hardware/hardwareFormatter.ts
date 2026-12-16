@@ -78,6 +78,10 @@ export interface StorageDevice {
 }
 
 export interface IHardware {
+  bmc?: {
+    vendor: string | null;
+    version: string | null;
+  } | null;
   bios_date: string;
   bios_type: string;
   bios_vendor: string;
@@ -102,10 +106,7 @@ export interface IHardware {
 }
 
 export type IKernelDataParams =
-  | string
-  | string[]
-  | undefined
-  | { [key: string]: IKernelDataParams };
+  string | string[] | undefined | { [key: string]: IKernelDataParams };
 
 export interface IKernelData {
   node: string;
@@ -115,7 +116,7 @@ export interface IKernelData {
 
 export interface ESNode {
   node?: string;
-  hardware: IHardware;
+  hardware?: IHardware;
   kernel?: IKernelData;
 }
 
@@ -129,7 +130,7 @@ export interface INode {
   role: NodeRole;
   nodeIndex: number;
   kernel: INodeKernel | null;
-  hardware: IHardware;
+  hardware: IHardware | null;
 }
 
 function extractNodeIndex(nodeName: string): number {
@@ -160,13 +161,13 @@ export function formatHardwareData(
   const nodes: INode[] = [];
 
   for (const node of ESNodes) {
-    const nodeName = node.node || node.hardware.node || "";
+    const nodeName = node.node || node.hardware?.node || "";
     nodes.push({
       name: nodeName,
       role: getNodeRole(nodeName),
       nodeIndex: extractNodeIndex(nodeName),
       kernel: node.kernel === undefined ? null : _parseKernelNode(node.kernel),
-      hardware: node.hardware,
+      hardware: node.hardware ?? null,
     });
   }
 
