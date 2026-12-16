@@ -12,7 +12,7 @@ import type {
   ITestCaseActionType,
 } from "types";
 import { Table, Thead, Tr, Th, Tbody, Td } from "@patternfly/react-table";
-import TestCase, { TestCaseState } from "./TestCase";
+import TestCase, { TestCaseState, countTrackedTests } from "./TestCase";
 import { InfoCircleIcon } from "@patternfly/react-icons";
 import { Link, useSearchParams } from "react-router";
 import { useState } from "react";
@@ -29,6 +29,9 @@ import {
   t_global_border_color_nonstatus_green_default,
   t_global_border_color_nonstatus_red_default,
   t_global_border_color_nonstatus_orange_default,
+  t_global_color_nonstatus_purple_default,
+  t_global_border_color_nonstatus_purple_default,
+  t_global_text_color_nonstatus_on_purple_default,
 } from "@patternfly/react-tokens";
 
 interface TestsCasesProps {
@@ -42,7 +45,7 @@ const testscaseActions: { [key in ITestCaseActionType]: number } = {
   success: 3,
 };
 
-type Color = "blue" | "green" | "orange" | "red";
+type Color = "blue" | "green" | "orange" | "red" | "purple";
 
 function SummaryItem({
   title,
@@ -73,6 +76,11 @@ function SummaryItem({
       backgroundColor: t_global_color_nonstatus_orange_default.var,
       borderColor: t_global_border_color_nonstatus_orange_default.var,
       color: t_global_text_color_nonstatus_on_orange_default.var,
+    },
+    purple: {
+      backgroundColor: t_global_color_nonstatus_purple_default.var,
+      borderColor: t_global_border_color_nonstatus_purple_default.var,
+      color: t_global_text_color_nonstatus_on_purple_default.var,
     },
   };
   return (
@@ -269,6 +277,13 @@ export default function TestSuites({ junit }: TestsCasesProps) {
                 title="Skipped"
                 value={testsuite.skipped}
                 color="orange"
+              />
+            </FlexItem>
+            <FlexItem>
+              <SummaryItem
+                title="Tracked"
+                value={countTrackedTests(testsuite.testcases)}
+                color="purple"
               />
             </FlexItem>
           </Flex>

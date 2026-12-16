@@ -40,6 +40,14 @@ export function getTicketUrl(ticket: string): string {
   return `https://redhat.atlassian.net/browse/${ticket}`;
 }
 
+export function countTrackedTests(testcases: ITestCase[]): number {
+  return testcases.filter(
+    (testcase) =>
+      (testcase.action === "failure" || testcase.action === "error") &&
+      getTestCaseProperty(testcase, "ticket") !== null,
+  ).length;
+}
+
 const defectTypes: Record<
   string,
   { icon: React.ReactNode; color: "red" | "orange" | "blue"; label: string }
