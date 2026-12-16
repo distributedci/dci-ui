@@ -161,7 +161,6 @@ export interface ITest {
   errors: number;
   failures: number;
   file_id: string;
-  filename: string;
   name: string;
   regressions: number;
   skips: number;
