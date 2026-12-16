@@ -171,6 +171,9 @@ function TestCases({
           </Th>
           <Th modifier="fitContent">Class name</Th>
           <Th>Type</Th>
+          <Th textCenter modifier="fitContent">
+            Ticket
+          </Th>
         </Tr>
       </Thead>
       {testcases

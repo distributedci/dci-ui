@@ -13,6 +13,10 @@ import {
   ThumbsUpIcon,
   TrashIcon,
   WarningTriangleIcon,
+  BugIcon,
+  ClusterIcon,
+  ExternalLinkAltIcon,
+  RobotIcon,
 } from "@patternfly/react-icons";
 import { Tbody, Td, Tr } from "@patternfly/react-table";
 import { humanizeDuration } from "services/date";
@@ -23,6 +27,72 @@ import type {
   ITestCaseActionType,
 } from "types";
 import { CopyButton } from "ui";
+
+export function getTestCaseProperty(
+  testcase: ITestCase,
+  propertyName: string,
+): string | null {
+  const property = testcase.properties.find((p) => p.name === propertyName);
+  return property ? property.value : null;
+}
+
+export function getTicketUrl(ticket: string): string {
+  return `https://redhat.atlassian.net/browse/${ticket}`;
+}
+
+const defectTypes: Record<
+  string,
+  { icon: React.ReactNode; color: "red" | "orange" | "blue"; label: string }
+> = {
+  product: { icon: <BugIcon />, color: "red", label: "Product defect" },
+  environment: {
+    icon: <ClusterIcon />,
+    color: "orange",
+    label: "Environment issue",
+  },
+  automation: {
+    icon: <RobotIcon />,
+    color: "blue",
+    label: "Automation issue",
+  },
+};
+
+export function TestCaseTicket({ testcase }: { testcase: ITestCase }) {
+  const ticket = getTestCaseProperty(testcase, "ticket");
+  const defectType = getTestCaseProperty(testcase, "defect-type");
+  const knownDefectType = defectType ? defectTypes[defectType] : undefined;
+  if (ticket) {
+    return (
+      <a
+        href={getTicketUrl(ticket)}
+        target="_blank"
+        rel="noreferrer"
+        title={knownDefectType ? `${knownDefectType.label} - ${ticket}` : ticket}
+      >
+        <Label
+          isCompact
+          icon={knownDefectType ? knownDefectType.icon : <ExternalLinkAltIcon />}
+          color={knownDefectType ? knownDefectType.color : "grey"}
+        >
+          {ticket}
+        </Label>
+      </a>
+    );
+  }
+  if (defectType) {
+    return (
+      <Label
+        isCompact
+        icon={knownDefectType ? knownDefectType.icon : undefined}
+        color={knownDefectType ? knownDefectType.color : "grey"}
+        title={knownDefectType ? knownDefectType.label : defectType}
+      >
+        {defectType}
+      </Label>
+    );
+  }
+  return null;
+}
 
 function TestCaseIcon({ action }: { action: ITestCaseActionType }) {
   switch (action) {
@@ -155,6 +225,9 @@ export default function TestCase({
         </Td>
         <Td modifier="fitContent">{testcase.classname}</Td>
         <Td>{testcase.type}</Td>
+        <Td textCenter modifier="fitContent">
+          <TestCaseTicket testcase={testcase} />
+        </Td>
       </Tr>
       <Tr isExpanded={isExpanded}>
         <Td></Td>
