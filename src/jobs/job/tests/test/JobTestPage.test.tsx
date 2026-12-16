@@ -10,7 +10,7 @@ const job_id = "aba4d42e-1f5e-4a17-b458-d375c2b4ee0d";
 const file_id = "8e5f0b25-df58-4fc3-bf95-7cef9689cfb3";
 
 const junit: IGetJunitTestSuites = {
-  job: { id: job_id, name: "certsuite-green" },
+  job: { id: job_id, name: "my-job" },
   previous_job: null,
   testsuites: [
     {
@@ -20,7 +20,7 @@ const junit: IGetJunitTestSuites = {
       errors: 0,
       failures: 0,
       id: 0,
-      name: "certsuite",
+      name: "mysuite",
       skipped: 0,
       success: 1,
       successfixes: 0,
@@ -29,9 +29,9 @@ const junit: IGetJunitTestSuites = {
         {
           action: "success",
           state: "UNCHANGED",
-          classname: "certsuite",
+          classname: "myclass",
           message: null,
-          name: "test_certification",
+          name: "test_1",
           stderr: null,
           stdout: null,
           time: 10,
@@ -50,7 +50,7 @@ function mockJobEndpoints(results: ITest[]) {
   server.use(
     http.get(`https://api.distributed-ci.io/api/v1/jobs/${job_id}`, () =>
       HttpResponse.json({
-        job: { id: job_id, name: "certsuite-green", files: [] },
+        job: { id: job_id, name: "my-job", files: [] },
       }),
     ),
     http.get(
@@ -89,7 +89,7 @@ test("Should display the name of the test file instead of its id", async () => {
     errors: 0,
     failures: 0,
     file_id,
-    name: "certsuite-tests_junit",
+    name: "my-test-file_junit",
     regressions: 0,
     skips: 0,
     success: 1,
@@ -101,12 +101,12 @@ test("Should display the name of the test file instead of its id", async () => {
   const { findByText, queryByText } = renderJobTestPage();
 
   expect(
-    await findByText("Test suites for certsuite-tests_junit"),
+    await findByText("Test suites for my-test-file_junit"),
   ).toBeInTheDocument();
   expect(
     queryByText(`Test suites for file id: ${file_id}`),
   ).not.toBeInTheDocument();
-  expect(await findByText("test_certification")).toBeInTheDocument();
+  expect(await findByText("test_1")).toBeInTheDocument();
 });
 
 test("Should display the file id when it is not in the job results", async () => {
@@ -124,7 +124,7 @@ test("Should display the test name in the not found message", async () => {
       errors: 0,
       failures: 0,
       file_id,
-      name: "certsuite-tests_junit",
+      name: "my-test-file_junit",
       regressions: 0,
       skips: 0,
       success: 1,
@@ -142,7 +142,7 @@ test("Should display the test name in the not found message", async () => {
   const { findByText } = renderJobTestPage();
 
   expect(
-    await findByText("There is no junit file for certsuite-tests_junit"),
+    await findByText("There is no junit file for my-test-file_junit"),
   ).toBeInTheDocument();
 });
 
