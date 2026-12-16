@@ -241,7 +241,9 @@ export default function JobHardwareNode({ node }: { node: INode }) {
               {node.name}
             </div>
             <div>
-              <SeeHardwareDataModal node={node} />
+              {node.hardware !== null && (
+                <SeeHardwareDataModal name={node.name} hardware={node.hardware} />
+              )}
             </div>
           </div>
         </Content>

@@ -8,19 +8,21 @@ import {
   ModalHeader,
 } from "@patternfly/react-core";
 import useModal from "hooks/useModal";
-import type { INode } from "analytics/hardware/hardwareFormatter";
+import type { IHardware } from "analytics/hardware/hardwareFormatter";
 import { FileIcon } from "@patternfly/react-icons";
 import { Link } from "react-router";
 
 interface SeeHardwareDataModalProps {
-  node: INode;
+  name: string;
+  hardware: IHardware;
 }
 
 export default function SeeHardwareDataModal({
-  node,
+  name,
+  hardware,
 }: SeeHardwareDataModalProps) {
   const { isOpen, show, hide } = useModal(false);
-  const content = JSON.stringify(node.hardware, null, 2);
+  const content = JSON.stringify(hardware, null, 2);
   return (
     <>
       <Modal
@@ -32,11 +34,11 @@ export default function SeeHardwareDataModal({
       >
         <ModalHeader>
           <Content>
-            <h1>Raw hardware data for {node.name}</h1>
+            <h1>Raw hardware data for {name}</h1>
             <p>
               The data are normalized from the file{" "}
-              <Link to={`/files/${node.hardware.file_id}`} target="_blank">
-                {node.hardware.filename || "unknown file"}
+              <Link to={`/files/${hardware.file_id}`} target="_blank">
+                {hardware.filename || "unknown file"}
               </Link>
             </p>
           </Content>

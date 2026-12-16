@@ -23,9 +23,20 @@ test.each([
   [undefined, "N/A"],
 ])("Should display BMC information for %j", (bmc, expected) => {
   const [node] = formatHardwareData(nodesData);
+  if (!node.hardware) throw new Error("fixture node must have hardware data");
   node.hardware = { ...node.hardware, bmc };
   const { getByText } = render(<JobHardwareNode node={node} />);
 
   const group = getByText("BMC").closest("div")!;
   expect(within(group).getByText(expected)).toBeInTheDocument();
+});
+
+test("Should not display the see raw data button when the node has no hardware data", () => {
+  const [node] = formatHardwareData(nodesData);
+  node.hardware = null;
+  const { queryByLabelText } = render(<JobHardwareNode node={node} />);
+
+  expect(
+    queryByLabelText("See raw data button"),
+  ).not.toBeInTheDocument();
 });
