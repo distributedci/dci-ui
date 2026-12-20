@@ -1,15 +1,28 @@
-import { Link } from "react-router";
-import { viridisFixedColor, type HeatMapMatrix } from "./heatMap";
+import { Link, useSearchParams } from "react-router";
+import {
+  createJobStatsLink,
+  viridisFixedColor,
+  type HeatMapLabel,
+  type HeatMapMatrix,
+} from "./heatMap";
+
+function useJobStatsLink(labelsY: HeatMapLabel[], labelsX: HeatMapLabel[]) {
+  const [searchParams] = useSearchParams();
+  return (rowIdx: number, colIdx: number) =>
+    createJobStatsLink(labelsY[rowIdx], labelsX[colIdx], searchParams);
+}
 
 export default function HeatMapTable({
   labelsY,
   labelsX,
   matrix,
   maxValue,
-}: HeatMapMatrix) {
+  linkLabelsY = false,
+}: HeatMapMatrix & { linkLabelsY?: boolean }) {
   const CELL_SIZE = 42;
   const LAST_COLUMN = labelsX.length + 2;
   const LAST_ROW = labelsY.length + 2;
+  const jobStatsLink = useJobStatsLink(labelsY, labelsX);
   return (
     <div
       style={{
@@ -63,10 +76,10 @@ export default function HeatMapTable({
           gridArea: `2 / 1 / ${LAST_ROW} / 2`,
         }}
       >
-        {labelsY.map((component) => (
+        {labelsY.map((label) => (
           <div
-            key={component.id}
-            title={component.display_name}
+            key={label.id}
+            title={label.display_name}
             style={{
               height: `${CELL_SIZE}px`,
               display: "flex",
@@ -78,9 +91,11 @@ export default function HeatMapTable({
               padding: "0 1em",
             }}
           >
-            <Link to={`/components/${component.id}`}>
-              {component.display_name}
-            </Link>
+            {linkLabelsY ? (
+              <Link to={`/components/${label.id}`}>{label.display_name}</Link>
+            ) : (
+              label.display_name
+            )}
           </div>
         ))}
       </div>
@@ -98,21 +113,33 @@ export default function HeatMapTable({
         {matrix.map((row, rowIdx) =>
           row.map((value, colIdx) => {
             const bgColor = viridisFixedColor(value, maxValue);
+            const cellStyle = {
+              width: `${CELL_SIZE}px`,
+              height: `${CELL_SIZE}px`,
+              textAlign: "center",
+              lineHeight: `${CELL_SIZE}px`,
+              fontSize: "0.75rem",
+              backgroundColor: bgColor,
+              color: "white",
+            } as const;
+            const title = `(${labelsY[rowIdx].display_name}, ${labelsX[colIdx].display_name}): ${value}`;
+            const jobStatsUrl = jobStatsLink(rowIdx, colIdx);
+            const content = value > 0 ? value : "";
+            if (value > 0 && jobStatsUrl) {
+              return (
+                <Link
+                  key={`${rowIdx}-${colIdx}`}
+                  to={jobStatsUrl}
+                  style={cellStyle}
+                  title={title}
+                >
+                  {content}
+                </Link>
+              );
+            }
             return (
-              <div
-                key={`${rowIdx}-${colIdx}`}
-                style={{
-                  width: `${CELL_SIZE}px`,
-                  height: `${CELL_SIZE}px`,
-                  textAlign: "center",
-                  lineHeight: `${CELL_SIZE}px`,
-                  fontSize: "0.75rem",
-                  backgroundColor: bgColor,
-                  color: "white",
-                }}
-                title={`(${labelsY[rowIdx].display_name}, ${labelsX[colIdx].display_name}): ${value}`}
-              >
-                {value > 0 ? value : ""}
+              <div key={`${rowIdx}-${colIdx}`} style={cellStyle} title={title}>
+                {content}
               </div>
             );
           }),

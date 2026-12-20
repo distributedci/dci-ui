@@ -1,24 +1,13 @@
 import type { IAnalyticsJob } from "types";
-
-export type HeatMapMatrix = {
-  labelsY: HeatMapComponent[];
-  labelsX: HeatMapComponent[];
-  matrix: number[][];
-  maxValue: number;
-};
-
-export type HeatMapComponent = {
-  id: string;
-  display_name: string;
-};
+import type { HeatMapLabel, HeatMapMatrix } from "analytics/heatMap";
 
 export function createHeatMap(
   jobs: IAnalyticsJob[],
   sourceType: string,
   targetType: string,
 ): HeatMapMatrix {
-  const sourceMap = new Map<string, HeatMapComponent>();
-  const targetMap = new Map<string, HeatMapComponent>();
+  const sourceMap = new Map<string, HeatMapLabel>();
+  const targetMap = new Map<string, HeatMapLabel>();
 
   for (const job of jobs) {
     for (const component of job.components ?? []) {
@@ -26,12 +15,14 @@ export function createHeatMap(
         sourceMap.set(component.id, {
           id: component.id,
           display_name: component.display_name,
+          query: `components.id='${component.id}'`,
         });
       }
       if (component.type === targetType && !targetMap.has(component.id)) {
         targetMap.set(component.id, {
           id: component.id,
           display_name: component.display_name,
+          query: `components.id='${component.id}'`,
         });
       }
     }
@@ -81,29 +72,4 @@ export function createHeatMap(
     matrix,
     maxValue,
   };
-}
-
-export function viridisFixedColor(value: number, maxValue: number): string {
-  if (value === 0) return "transparent";
-
-  const VIRIDIS_REVERSED: string[] = [
-    "rgb(68, 1, 84)",
-    "rgb(72, 27, 109)",
-    "rgb(70, 50, 126)",
-    "rgb(63, 71, 136)",
-    "rgb(54, 92, 141)",
-    "rgb(46, 110, 142)",
-    "rgb(39, 127, 142)",
-    "rgb(33, 145, 140)",
-    "rgb(31, 161, 135)",
-    "rgb(45, 178, 125)",
-    "rgb(74, 193, 109)",
-    "rgb(115, 208, 86)",
-    "rgb(160, 218, 57)",
-    "rgb(208, 225, 28)",
-  ];
-
-  const ratio = Math.min(Math.max(value / maxValue, 0), 1);
-  const index = Math.floor(ratio * (VIRIDIS_REVERSED.length - 1));
-  return VIRIDIS_REVERSED[index];
 }
