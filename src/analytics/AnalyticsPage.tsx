@@ -62,6 +62,28 @@ export default function AnalyticsPage() {
         </Card>
         <Card
           className="pointer"
+          onClick={() => navigate("/analytics/tests_explorer")}
+        >
+          <CardHeader>
+            <img
+              src={TestsAnalysisHeaderImage}
+              alt="Tests Explorer"
+              height={100}
+              width="auto"
+            />
+          </CardHeader>
+          <CardTitle>
+            Tests Explorer
+            <DisplayIfBefore date="2027-01-31">
+              <Label color="green" isCompact className="pf-v6-u-ml-xs">
+                new
+              </Label>
+            </DisplayIfBefore>
+          </CardTitle>
+          <CardBody>Explore test results across jobs.</CardBody>
+        </Card>
+        <Card
+          className="pointer"
           onClick={() => navigate("/analytics/job_stats")}
         >
           <CardHeader>

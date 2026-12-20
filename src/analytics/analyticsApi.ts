@@ -13,6 +13,12 @@ import type {
   IGetAnalyticsJobsResponse,
   IJobStats,
 } from "types";
+import {
+  parseTestsAggregations,
+  testsAggs,
+  type TestcaseAggregateEntry,
+  type ITestsAggregations,
+} from "analytics/tests/testsAggregations";
 
 export function createAnalyticsSearchParams(
   obj: Record<string, string | string[] | number | null>,
@@ -154,6 +160,7 @@ export const {
   useLazyGetAnalyticJobsQuery,
   useLazyGetAnalyticsKeysValuesJobsQuery,
   useLazyGetAnalyticsTestsJobsQuery,
+  useLazyGetAnalyticsTestsAggregationsQuery,
   useLazyGetSuggestionsQuery,
   useGetDashboardJobsQuery,
 } = api.enhanceEndpoints({ addTagTypes: ["Analytics"] }).injectEndpoints({
@@ -208,13 +215,47 @@ export const {
       AnalyticsToolbarSearch
     >({
       async queryFn(arg, _queryApi, _extraOptions, fetchWithBQ) {
-        return getAnalyticsJobs<IAnalyticsTestsJob>(
+        return getAllAnalyticsJobs<IAnalyticsTestsJob>(
           {
             ...arg,
-            includes: `${genericIncludes},tests.file_id,tests.name,tests.testsuites.name,tests.testsuites.testcases.name,tests.testsuites.testcases.action,tests.testsuites.testcases.classname`,
+            includes: `${genericIncludes},tests.file_id,tests.name,tests.testsuites.name,tests.testsuites.testcases.name,tests.testsuites.testcases.action,tests.testsuites.testcases.classname,tests.testsuites.testcases.properties.name,tests.testsuites.testcases.properties.value`,
           },
           fetchWithBQ,
         );
+      },
+      providesTags: ["Analytics"],
+    }),
+    getAnalyticsTestsAggregations: builder.query<
+      { tests: TestcaseAggregateEntry[]; total: number },
+      AnalyticsToolbarSearch
+    >({
+      async queryFn(arg, _queryApi, _extraOptions, fetchWithBQ) {
+        const { query, after, before } = arg;
+        try {
+          const params = createAnalyticsSearchParams({
+            query,
+            from: after,
+            to: before,
+            limit: 0,
+            "json-aggs": JSON.stringify(testsAggs),
+          });
+          const response = await fetchWithBQ(`/analytics/jobs?${params}`);
+          if (response.error) {
+            return { error: response.error as FetchBaseQueryError };
+          }
+          const data = response.data as {
+            aggregations?: ITestsAggregations;
+            hits?: { total?: { value: number } };
+          };
+          return {
+            data: {
+              tests: parseTestsAggregations(data.aggregations),
+              total: data.hits?.total?.value ?? 0,
+            },
+          };
+        } catch (error) {
+          return { error: error as FetchBaseQueryError };
+        }
       },
       providesTags: ["Analytics"],
     }),

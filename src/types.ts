@@ -616,6 +616,7 @@ interface IAnalyticsTestsuite {
     action: ITestCaseActionType;
     classname: string;
     name: string;
+    properties?: { name: string; value: string }[];
   }[];
 }
 
