@@ -50,7 +50,6 @@ export default function QueryToolbarSavedSearchesIcon() {
       const migratedLocations: AnalyticsToolbarLocations = {};
 
       Object.entries(searches).forEach(([searchName, searchData]) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { limit, offset, ...rest } = searchData;
         migratedLocations[searchName] = {
           pathname: "",

@@ -30,7 +30,7 @@ import {
   type IStat,
   type ISliceByKey,
 } from "./jobStats";
-import JobStatChart from "./JobStatChart";
+import StatChart from "analytics/StatChart";
 import ScreeshotNodeButton from "ui/ScreenshotNodeButton";
 import { sort } from "services/sort";
 import { useSearchParams } from "react-router";
@@ -195,7 +195,7 @@ function JobStatsGraphs({
             .map(([name, stat], index) => (
               <Card key={index}>
                 <CardBody>
-                  <JobStatChart name={name} stat={stat} />
+                  <StatChart name={name} stat={stat} itemLabel="job" />
                 </CardBody>
               </Card>
             ))}
