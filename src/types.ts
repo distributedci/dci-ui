@@ -1,3 +1,5 @@
+import type { ESNode } from "analytics/hardware/hardwareFormatter";
+
 interface Resource {
   id: string;
   etag: string;
@@ -627,6 +629,10 @@ export interface IAnalyticsTest {
 
 export interface IAnalyticsTestsJob extends IAnalyticsJob {
   tests: IAnalyticsTest[];
+}
+
+export interface IAnalyticsHardwareJob extends IAnalyticsJob {
+  nodes?: ESNode[];
 }
 
 export interface IJobStats {

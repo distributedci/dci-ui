@@ -23,7 +23,7 @@ import AnalyticsToolbar from "analytics/toolbar/AnalyticsToolbar";
 import ScreeshotNodeButton from "ui/ScreenshotNodeButton";
 import TypeaheadSelect from "ui/form/TypeaheadSelect";
 import { createHeatMap } from "./heatMap";
-import HeatMapTable from "./HeatMapTable";
+import HeatMapTable from "analytics/HeatMapTable";
 
 function getUniqueComponentTypes(jobs: IAnalyticsJob[]): string[] {
   const typeSet = new Set<string>();
@@ -159,7 +159,7 @@ function ComponentCoverageCard({
       <Card className="pf-v6-u-mt-md" ref={graphRef}>
         <CardBody>
           {componentTypeSource && componentTypeTarget && (
-            <HeatMapTable {...heatMap} />
+            <HeatMapTable {...heatMap} linkLabelsY />
           )}
         </CardBody>
       </Card>

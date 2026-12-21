@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 import { createSearchParams } from "react-router";
 import type {
   AnalyticsToolbarSearch,
+  IAnalyticsHardwareJob,
   IAnalyticsJob,
   IAnalyticsKeysValuesJob,
   IAnalyticsResultsJob,
@@ -39,10 +40,11 @@ async function getAllAnalyticsJobs<T>(
     after: string;
     before: string;
     includes: string;
+    excludes?: string;
   },
   fetchWithBQ: (arg: Parameters<BaseQueryFn>[0]) => ReturnType<BaseQueryFn>,
 ) {
-  const { query, after, before, includes } = args;
+  const { query, after, before, includes, excludes } = args;
   let offset = 0;
   const limit = 200;
   const analyticsJobs: IGenericAnalyticsData<T> = {
@@ -59,6 +61,7 @@ async function getAllAnalyticsJobs<T>(
         limit,
         sort: "-created_at",
         includes,
+        excludes: excludes ?? null,
         from: after,
         to: before,
       });
@@ -154,6 +157,7 @@ export const {
   useLazyGetAnalyticJobsQuery,
   useLazyGetAnalyticsKeysValuesJobsQuery,
   useLazyGetAnalyticsTestsJobsQuery,
+  useLazyGetAnalyticsHardwareJobsQuery,
   useLazyGetSuggestionsQuery,
   useGetDashboardJobsQuery,
 } = api.enhanceEndpoints({ addTagTypes: ["Analytics"] }).injectEndpoints({
@@ -167,6 +171,23 @@ export const {
           {
             ...arg,
             includes: genericIncludes,
+          },
+          fetchWithBQ,
+        );
+      },
+      providesTags: ["Analytics"],
+    }),
+    getAnalyticsHardwareJobs: builder.query<
+      IGenericAnalyticsData<IAnalyticsHardwareJob>,
+      AnalyticsToolbarSearch
+    >({
+      async queryFn(arg, _queryApi, _extraOptions, fetchWithBQ) {
+        return getAllAnalyticsJobs<IAnalyticsHardwareJob>(
+          {
+            ...arg,
+            includes: `${genericIncludes},nodes`,
+            excludes:
+              "nodes.hardware.pci_other_devices,nodes.hardware.pci_usb_controllers",
           },
           fetchWithBQ,
         );
