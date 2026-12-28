@@ -77,6 +77,7 @@ describe("getTestingTrend", () => {
         id: "testsuite|test 2|class1|testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         jobs: [
           {
             id: analyticsTwoJobs[0].id,
@@ -97,6 +98,7 @@ describe("getTestingTrend", () => {
         id: "testsuite|test 2|class1|testcase 2",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 2",
@@ -154,6 +156,7 @@ describe("getTestingTrend", () => {
         id: "testsuite|test 2|class1|testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -238,6 +241,7 @@ describe("getTestingTrend", () => {
         id: "testsuite1|test 1|class1|testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 1",
         name: "testcase 1",
@@ -261,6 +265,7 @@ describe("getTestingTrend", () => {
         id: "testsuite1|test 2|class1|testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -284,6 +289,7 @@ describe("getTestingTrend", () => {
         id: "testsuite2|test 2|class1|testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -446,5 +452,37 @@ describe("analyseTests with tickets", () => {
     const [testcase] = analyseTests(jobs);
     expect(testcase.tickets.sort()).toEqual(["DCI-1234", "DCI-5678"]);
     expect(testcase.defectTypes).toEqual(["product"]);
+  });
+});
+
+describe("analyseTests with ignored test cases", () => {
+  test("mark a test case with a non empty ignored property as ignored", () => {
+    const jobs: IAnalyticsTestsJob[] = [
+      {
+        ...analyticsTwoJobs[1],
+        tests: [
+          {
+            file_id: "f1",
+            name: "test 2",
+            testsuites: [
+              {
+                name: "testsuite",
+                testcases: [
+                  {
+                    action: "failure",
+                    classname: "class1",
+                    name: "testcase 1",
+                    properties: [{ name: "ignored", value: "true" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const [testcase] = analyseTests(jobs);
+    expect(testcase.ignored).toBe(true);
   });
 });

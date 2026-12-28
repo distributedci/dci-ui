@@ -89,6 +89,30 @@ describe("TestcaseDetails", () => {
     expect(link).toHaveAttribute("title", "Product defect - DCI-1234");
   });
 
+  test("displays an ignored test case with its yellow status", () => {
+    const [testcase] = withTestcaseStats(analyseTests(jobs));
+    const { container } = renderWithProviders(
+      <TestcaseDetails
+        testcase={{
+          ...testcase,
+          ignored: true,
+          stats: {
+            ...testcase.stats,
+            failure: 0,
+            ignored: testcase.stats.failure + testcase.stats.error,
+          },
+        }}
+        jobs={jobs}
+      />,
+    );
+
+    expect(screen.getByText("Ignored")).toBeInTheDocument();
+    // the yellow ignored count label
+    expect(container.querySelectorAll(".pf-m-yellow")).toHaveLength(1);
+    // the last status chip and the legend
+    expect(screen.getAllByText("ignored")).toHaveLength(2);
+  });
+
   test("displays a pie chart per topic of the default grouping", () => {
     renderTestcaseDetails();
 

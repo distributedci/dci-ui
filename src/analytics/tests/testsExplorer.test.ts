@@ -35,6 +35,7 @@ const testcase: TestcaseEntry = {
   name: "testcase 1",
   tickets: [],
   defectTypes: [],
+  ignored: false,
   jobs,
 };
 
@@ -45,9 +46,32 @@ describe("computeTestcaseStats", () => {
       failure: 0,
       error: 0,
       skipped: 0,
+      ignored: 0,
       successRate: 0,
       lastStatus: "absent",
     });
+  });
+
+  test("move the failures of an ignored test case to the ignored count", () => {
+    const stats = computeTestcaseStats({
+      ...testcase,
+      ignored: true,
+      jobs: [
+        ...jobs,
+        {
+          id: "job3",
+          created_at: "2024-12-05T16:32:24.840989",
+          fileId: "file3",
+          status: "error",
+        },
+      ],
+    });
+    expect(stats.failure).toEqual(0);
+    expect(stats.error).toEqual(0);
+    expect(stats.ignored).toEqual(2);
+    // the ignored runs are excluded from the success rate denominator
+    expect(stats.successRate).toEqual(100);
+    expect(stats.lastStatus).toEqual("error");
   });
 
   test("count statuses, compute success rate and last status", () => {
@@ -149,6 +173,7 @@ describe("computeGlobalStats", () => {
       failure: 0,
       error: 0,
       skipped: 0,
+      ignored: 0,
       successRate: 0,
     });
   });
@@ -163,11 +188,13 @@ describe("computeGlobalStats", () => {
         name: "testcase 1",
         tickets: [],
         defectTypes: [],
+        ignored: false,
         stats: {
           success: 3,
           failure: 1,
           error: 0,
           skipped: 0,
+          ignored: 0,
           successRate: 75,
         },
       },
@@ -179,7 +206,15 @@ describe("computeGlobalStats", () => {
         name: "testcase 2",
         tickets: [],
         defectTypes: [],
-        stats: { success: 0, failure: 2, error: 1, skipped: 2, successRate: 0 },
+        ignored: false,
+        stats: {
+          success: 0,
+          failure: 2,
+          error: 1,
+          skipped: 2,
+          ignored: 0,
+          successRate: 0,
+        },
       },
     ]);
     expect(stats.testcases).toEqual(2);
@@ -202,7 +237,15 @@ describe("groupTestsStats", () => {
       name: "testcase 1",
       tickets: [],
       defectTypes: [],
-      stats: { success: 3, failure: 1, error: 0, skipped: 0, successRate: 75 },
+      ignored: false,
+      stats: {
+        success: 3,
+        failure: 1,
+        error: 0,
+        skipped: 0,
+        ignored: 0,
+        successRate: 75,
+      },
     },
     {
       id: "testsuite2|test 3|class1|testcase 2",
@@ -212,7 +255,15 @@ describe("groupTestsStats", () => {
       name: "testcase 2",
       tickets: [],
       defectTypes: [],
-      stats: { success: 0, failure: 2, error: 1, skipped: 2, successRate: 0 },
+      ignored: false,
+      stats: {
+        success: 0,
+        failure: 2,
+        error: 1,
+        skipped: 2,
+        ignored: 0,
+        successRate: 0,
+      },
     },
   ];
 
@@ -238,10 +289,17 @@ describe("groupTestsStats", () => {
 
 describe("runsToStat", () => {
   test("build one stat per status with the strip colors", () => {
-    const stat = runsToStat({ success: 1, failure: 2, error: 3, skipped: 4 });
+    const stat = runsToStat({
+      success: 1,
+      failure: 2,
+      error: 3,
+      skipped: 4,
+      ignored: 5,
+    });
     expect(Object.keys(stat).sort()).toEqual([
       "error",
       "failure",
+      "ignored",
       "skipped",
       "success",
     ]);
@@ -251,6 +309,11 @@ describe("runsToStat", () => {
       label: "success",
     });
     expect(stat.error.total).toEqual(3);
+    expect(stat.ignored).toEqual({
+      color: expect.any(String),
+      total: 5,
+      label: "ignored",
+    });
   });
 });
 
@@ -265,7 +328,15 @@ describe("computeTrackedFailures", () => {
     name: "testcase 1",
     tickets: [],
     defectTypes: [],
-    stats: { success: 1, failure: 1, error: 0, skipped: 0, successRate: 50 },
+    ignored: false,
+    stats: {
+      success: 1,
+      failure: 1,
+      error: 0,
+      skipped: 0,
+      ignored: 0,
+      successRate: 50,
+    },
     ...overrides,
   });
 
@@ -287,15 +358,24 @@ describe("computeTrackedFailures", () => {
           failure: 2,
           error: 0,
           skipped: 0,
+          ignored: 0,
           successRate: 33,
         },
       }),
       entry({ id: "2" }),
       entry({
         id: "3",
-        stats: { success: 0, failure: 0, error: 2, skipped: 0, successRate: 0 },
+        stats: {
+          success: 0,
+          failure: 0,
+          error: 2,
+          skipped: 0,
+          ignored: 0,
+          successRate: 0,
+        },
         tickets: ["DCI-5678"],
         defectTypes: [],
+        ignored: false,
       }),
       // passing test cases are not counted
       entry({
@@ -305,10 +385,12 @@ describe("computeTrackedFailures", () => {
           failure: 0,
           error: 0,
           skipped: 0,
+          ignored: 0,
           successRate: 100,
         },
         tickets: ["DCI-9012"],
         defectTypes: [],
+        ignored: false,
       }),
     ]);
     expect(stats.failed).toEqual(5);
@@ -358,7 +440,15 @@ describe("sortTestcases", () => {
       name: "testcase 1",
       tickets: [],
       defectTypes: [],
-      stats: { success: 1, failure: 1, error: 0, skipped: 0, successRate: 50 },
+      ignored: false,
+      stats: {
+        success: 1,
+        failure: 1,
+        error: 0,
+        skipped: 0,
+        ignored: 0,
+        successRate: 50,
+      },
     },
     {
       id: "testsuite|test 2|class1|testcase 2",
@@ -368,7 +458,15 @@ describe("sortTestcases", () => {
       name: "testcase 2",
       tickets: [],
       defectTypes: [],
-      stats: { success: 0, failure: 2, error: 0, skipped: 0, successRate: 0 },
+      ignored: false,
+      stats: {
+        success: 0,
+        failure: 2,
+        error: 0,
+        skipped: 0,
+        ignored: 0,
+        successRate: 0,
+      },
     },
   ];
 

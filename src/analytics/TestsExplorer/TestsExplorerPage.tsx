@@ -68,6 +68,7 @@ const columns: { key: TestcaseSortKey; title: string }[] = [
   { key: "failure", title: "Failure" },
   { key: "error", title: "Error" },
   { key: "skipped", title: "Skipped" },
+  { key: "ignored", title: "Ignored" },
   { key: "successRate", title: "Success rate" },
   { key: "tickets", title: "Ticket" },
 ];
@@ -157,6 +158,12 @@ function GlobalStats({ tests }: { tests: TestcaseAggregateEntry[] }) {
                 <DescriptionListTerm>Skipped</DescriptionListTerm>
                 <DescriptionListDescription>
                   {stats.skipped}
+                </DescriptionListDescription>
+                <DescriptionListTerm>Ignored</DescriptionListTerm>
+                <DescriptionListDescription>
+                  <Label isCompact color="yellow">
+                    {stats.ignored}
+                  </Label>
                 </DescriptionListDescription>
                 <DescriptionListTerm>Success rate</DescriptionListTerm>
                 <DescriptionListDescription>
@@ -344,6 +351,13 @@ export function TestsExplorerTable({
                     <Td dataLabel="Failure">{testcase.stats.failure}</Td>
                     <Td dataLabel="Error">{testcase.stats.error}</Td>
                     <Td dataLabel="Skipped">{testcase.stats.skipped}</Td>
+                    <Td dataLabel="Ignored">
+                      {testcase.stats.ignored > 0 && (
+                        <Label isCompact color="yellow">
+                          {testcase.stats.ignored}
+                        </Label>
+                      )}
+                    </Td>
                     <Td dataLabel="Success rate">
                       {formatSuccessRate(testcase.stats.successRate)}
                     </Td>

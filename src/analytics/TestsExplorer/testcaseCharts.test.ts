@@ -13,6 +13,7 @@ const testcase: TestcaseEntry = {
   name: "testcase 1",
   tickets: [],
   defectTypes: [],
+  ignored: false,
   jobs: [
     {
       id: analyticsTwoJobs[0].id,
@@ -58,6 +59,7 @@ describe("getTestcaseStatsByGroup", () => {
     expect(Object.keys(stats["Topic 1"]).sort()).toEqual([
       "error",
       "failure",
+      "ignored",
       "skipped",
       "success",
     ]);
@@ -84,5 +86,21 @@ describe("getTestcaseStatsByGroup", () => {
     expect(
       getTestcaseStatsByGroup({ ...testcase, jobs: [] }, jobs, "topic"),
     ).toEqual({});
+  });
+});
+
+describe("getTestcaseStatsByGroup with an ignored test case", () => {
+  test("count the failure and error runs of an ignored test case as ignored", () => {
+    const stats = getTestcaseStatsByGroup(
+      { ...testcase, ignored: true },
+      jobs,
+      "topic",
+    );
+    // the successful run of Topic 1 is not affected, the failed run of
+    // Topic 2 is counted as ignored
+    expect(stats["Topic 1"].success.total).toEqual(1);
+    expect(stats["Topic 1"].ignored.total).toEqual(0);
+    expect(stats["Topic 2"].failure.total).toEqual(0);
+    expect(stats["Topic 2"].ignored.total).toEqual(1);
   });
 });

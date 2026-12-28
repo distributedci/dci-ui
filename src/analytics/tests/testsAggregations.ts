@@ -1,5 +1,6 @@
 import {
   computeSuccessRate,
+  moveIgnoredFailures,
   type TestcaseAggregateEntry,
 } from "./testsExplorer";
 
@@ -92,6 +93,23 @@ export const testsAggs = {
                                         },
                                       },
                                     },
+                                    ignored_values: {
+                                      filter: {
+                                        term: {
+                                          "tests.testsuites.testcases.properties.name":
+                                            "ignored",
+                                        },
+                                      },
+                                      aggs: {
+                                        values: {
+                                          terms: {
+                                            field:
+                                              "tests.testsuites.testcases.properties.value",
+                                            size: maxTicketsPerTestcase,
+                                          },
+                                        },
+                                      },
+                                    },
                                   },
                                 },
                               },
@@ -144,6 +162,9 @@ interface IFileBucket extends ITermsBucket {
                           defect_type_values?: {
                             values?: { buckets: ITermsBucket[] };
                           };
+                          ignored_values?: {
+                            values?: { buckets: ITermsBucket[] };
+                          };
                         };
                       }
                     >;
@@ -180,6 +201,7 @@ export function parseTestsAggregations(
             failure: 0,
             error: 0,
             skipped: 0,
+            ignored: 0,
           };
           for (const actionBucket of testcaseBucket.actions.buckets) {
             if (actionBucket.key in counts) {
@@ -197,6 +219,10 @@ export function parseTestsAggregations(
           )
             .map((defectTypeBucket) => defectTypeBucket.key)
             .filter((defectType) => defectType !== "");
+          const ignored = (
+            testcaseBucket.tickets?.ignored_values?.values?.buckets ?? []
+          ).some((ignoredBucket) => ignoredBucket.key !== "");
+          moveIgnoredFailures(counts, ignored);
           entries.push({
             id: `${testsuiteName}|${filename}|${classname}|${name}`,
             testsuiteName,
@@ -205,6 +231,7 @@ export function parseTestsAggregations(
             name,
             tickets,
             defectTypes,
+            ignored,
             stats: { ...counts, successRate: computeSuccessRate(counts) },
           });
         }

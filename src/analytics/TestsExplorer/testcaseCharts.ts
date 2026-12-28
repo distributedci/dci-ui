@@ -1,18 +1,19 @@
 import { getJobKey } from "analytics/analyticsJob";
 import type { IAnalyticsJob, IGroupByKey } from "types";
 import type { IStat } from "analytics/jobsStats/jobStats";
-import type {
-  TestCaseResult,
-  TestcaseEntry,
-} from "analytics/tests/testsAnalysis";
-import { statusColorMap } from "analytics/tests/JobsFlaskyGraph";
+import type { TestcaseEntry } from "analytics/tests/testsAnalysis";
+import {
+  statusColorMap,
+  type TestcaseStatusKey,
+} from "analytics/tests/JobsFlaskyGraph";
 
-const runStatuses = (Object.keys(statusColorMap) as TestCaseResult[]).filter(
+const runStatuses = (Object.keys(statusColorMap) as TestcaseStatusKey[]).filter(
   (status) => status !== "absent",
 );
 
 /**
  * Compute statistics of a test case results, grouping its runs by groupByKey.
+ * The failure and error runs of an ignored test case are counted as ignored.
  */
 export function getTestcaseStatsByGroup(
   testcase: TestcaseEntry,
@@ -44,7 +45,12 @@ export function getTestcaseStatsByGroup(
       }
       result[groupName] = initial;
     }
-    result[groupName][run.status].total += 1;
+    const status =
+      testcase.ignored &&
+      (run.status === "failure" || run.status === "error")
+        ? "ignored"
+        : run.status;
+    result[groupName][status].total += 1;
   }
   return result;
 }

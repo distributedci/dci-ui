@@ -12,7 +12,15 @@ const tests: TestcaseAggregateEntry[] = [
     name: "testcase 1",
     tickets: [],
     defectTypes: [],
-    stats: { success: 1, failure: 1, error: 0, skipped: 0, successRate: 50 },
+    ignored: false,
+    stats: {
+      success: 1,
+      failure: 1,
+      error: 0,
+      skipped: 0,
+      ignored: 0,
+      successRate: 50,
+    },
   },
   {
     id: "testsuite|test 2|class1|testcase 2",
@@ -22,7 +30,15 @@ const tests: TestcaseAggregateEntry[] = [
     name: "testcase 2",
     tickets: [],
     defectTypes: [],
-    stats: { success: 0, failure: 2, error: 0, skipped: 0, successRate: 0 },
+    ignored: false,
+    stats: {
+      success: 0,
+      failure: 2,
+      error: 0,
+      skipped: 0,
+      ignored: 0,
+      successRate: 0,
+    },
   },
 ];
 
@@ -57,6 +73,25 @@ describe("TestsExplorerTable", () => {
     expect(screen.getByText("25%")).toBeInTheDocument();
     expect(screen.getByText("Displayed test cases")).toBeInTheDocument();
     expect(screen.getByText("4 runs")).toBeInTheDocument();
+    // the description list term and the table column header
+    expect(screen.getAllByText("Ignored")).toHaveLength(2);
+  });
+
+  test("moves the failures of an ignored test case out of the failed counts", () => {
+    const testCases: TestcaseAggregateEntry[] = [
+      {
+        ...tests[0],
+        ignored: true,
+        stats: { ...tests[0].stats, failure: 0, ignored: 1 },
+      },
+      tests[1],
+    ];
+    const { container } = renderWithProviders(
+      <TestsExplorerTable tests={testCases} />,
+    );
+
+    // the yellow ignored labels: the global stats line and the test case row
+    expect(container.querySelectorAll(".pf-m-yellow")).toHaveLength(2);
   });
 
   test("groups the global stats pies by test suite when selecting the key", async () => {
@@ -104,10 +139,12 @@ describe("TestsExplorerTable", () => {
           failure: 0,
           error: 0,
           skipped: 0,
+          ignored: 0,
           successRate: 100,
         },
         tickets: ["DCI-5678"],
         defectTypes: [],
+        ignored: false,
       },
     ];
     renderWithProviders(<TestsExplorerTable tests={testsWithTickets} />);

@@ -5,29 +5,39 @@ import {
   chart_color_orange_200,
   chart_color_red_orange_300,
   chart_color_red_orange_400,
+  chart_color_yellow_300,
 } from "@patternfly/react-tokens";
 import { sortByOldestFirst } from "services/sort";
 import type { TestCaseResult, TestcaseEntry } from "./testsAnalysis";
 
-export const statusColorMap: Record<TestCaseResult, string> = {
+export type TestcaseStatusKey = TestCaseResult | "ignored";
+
+export const statusColorMap: Record<TestcaseStatusKey, string> = {
   success: chart_color_green_300.var,
   skipped: chart_color_orange_200.var,
   failure: chart_color_red_orange_300.var,
   error: chart_color_red_orange_400.var,
   absent: chart_color_black_200.var,
+  ignored: chart_color_yellow_300.var,
 };
 
 export function JobsFlaskyGraph({
   testcase,
   jobs,
+  ignored = false,
 }: {
   testcase: string;
   jobs: TestcaseEntry["jobs"];
+  ignored?: boolean;
 }) {
   return (
     <div className="flex" style={{ gap: "1px" }}>
       {sortByOldestFirst(jobs).map((job) => {
-        const title = `Job: ${job.id}\nStatus: ${job.status}\nCreated at: ${job.created_at}`;
+        const title = `Job: ${job.id}\nStatus: ${job.status}${ignored ? " (ignored)" : ""}\nCreated at: ${job.created_at}`;
+        const color =
+          ignored && (job.status === "failure" || job.status === "error")
+            ? statusColorMap.ignored
+            : statusColorMap[job.status] || statusColorMap.absent;
         return job.status === "absent" ? (
           <div
             key={job.id}
@@ -48,8 +58,7 @@ export function JobsFlaskyGraph({
             style={{
               flex: 1,
               height: "20px",
-              backgroundColor:
-                statusColorMap[job.status] || statusColorMap.absent,
+              backgroundColor: color,
             }}
           />
         );
@@ -58,7 +67,7 @@ export function JobsFlaskyGraph({
   );
 }
 
-export function StatusChip({ status }: { status: TestCaseResult }) {
+export function StatusChip({ status }: { status: TestcaseStatusKey }) {
   return (
     <span
       style={{
@@ -83,7 +92,7 @@ export function Legend() {
             padding: "0 .2em",
             flex: 1,
             fontSize: "12px",
-            backgroundColor: statusColorMap[colorKey as TestCaseResult],
+            backgroundColor: statusColorMap[colorKey as TestcaseStatusKey],
             textAlign: "center",
           }}
         >

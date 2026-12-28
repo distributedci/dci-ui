@@ -10,6 +10,7 @@ export type TestcaseEntry = {
   id: string;
   tickets: string[];
   defectTypes: string[];
+  ignored: boolean;
   jobs: {
     id: string;
     created_at: string;
@@ -42,6 +43,7 @@ export function analyseTests(jobs: IAnalyticsTestsJob[]): TestcaseEntry[] {
       name: string;
       tickets: Set<string>;
       defectTypes: Set<string>;
+      ignored: boolean;
       jobStatuses: Record<string, TestCaseResult>;
     }
   > = {};
@@ -65,6 +67,7 @@ export function analyseTests(jobs: IAnalyticsTestsJob[]): TestcaseEntry[] {
               name,
               tickets: new Set<string>(),
               defectTypes: new Set<string>(),
+              ignored: false,
               jobStatuses: {},
             };
           }
@@ -79,6 +82,9 @@ export function analyseTests(jobs: IAnalyticsTestsJob[]): TestcaseEntry[] {
             "defect-type",
           )) {
             testcaseMap[key].defectTypes.add(defectType);
+          }
+          if (getPropertyValues(testcase.properties, "ignored").length > 0) {
+            testcaseMap[key].ignored = true;
           }
           if (!jobKeyFileIds[jobId]) {
             jobKeyFileIds[jobId] = {};
@@ -98,6 +104,7 @@ export function analyseTests(jobs: IAnalyticsTestsJob[]): TestcaseEntry[] {
     testsuiteName: entry.testsuiteName,
     tickets: [...entry.tickets],
     defectTypes: [...entry.defectTypes],
+    ignored: entry.ignored,
     jobs: jobMeta.map(({ id, created_at }) => ({
       id,
       created_at,

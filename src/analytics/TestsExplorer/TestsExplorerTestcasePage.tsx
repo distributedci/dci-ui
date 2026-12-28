@@ -157,9 +157,23 @@ export function TestcaseDetails({
               <DescriptionListDescription>
                 {formatSuccessRate(testcase.stats.successRate)}
               </DescriptionListDescription>
+              {testcase.stats.ignored > 0 && (
+                <>
+                  <DescriptionListTerm>Ignored</DescriptionListTerm>
+                  <DescriptionListDescription>
+                    <Label isCompact color="yellow">
+                      {testcase.stats.ignored}
+                    </Label>
+                  </DescriptionListDescription>
+                </>
+              )}
               <DescriptionListTerm>Last status</DescriptionListTerm>
               <DescriptionListDescription>
-                <StatusChip status={testcase.stats.lastStatus} />
+                <StatusChip
+                  status={
+                    testcase.ignored ? "ignored" : testcase.stats.lastStatus
+                  }
+                />
               </DescriptionListDescription>
               {(testcase.stats.failure > 0 || testcase.stats.error > 0) &&
                 (testcase.tickets.length > 0 ||
@@ -181,7 +195,11 @@ export function TestcaseDetails({
       <Card className="pf-v6-u-mt-md">
         <CardBody>
           <Legend />
-          <JobsFlaskyGraph testcase={testcase.name} jobs={testcase.jobs} />
+          <JobsFlaskyGraph
+            testcase={testcase.name}
+            jobs={testcase.jobs}
+            ignored={testcase.ignored}
+          />
         </CardBody>
       </Card>
       <TestcaseCharts testcase={testcase} jobs={jobs} />

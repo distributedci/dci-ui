@@ -8,6 +8,7 @@ export type TestcaseCounts = {
   failure: number;
   error: number;
   skipped: number;
+  ignored: number;
   successRate: number;
 };
 
@@ -23,6 +24,7 @@ export type TestcaseAggregateEntry = {
   name: string;
   tickets: string[];
   defectTypes: string[];
+  ignored: boolean;
   stats: TestcaseCounts;
 };
 
@@ -49,18 +51,35 @@ export function computeSuccessRate(counts: {
   return counted === 0 ? 0 : (counts.success / counted) * 100;
 }
 
+/**
+ * Move the failure and error runs of an ignored test case to the ignored
+ * count so they are excluded from the failed tests counts everywhere.
+ */
+export function moveIgnoredFailures(
+  counts: { failure: number; error: number; ignored: number },
+  ignored: boolean,
+) {
+  if (ignored) {
+    counts.ignored += counts.failure + counts.error;
+    counts.failure = 0;
+    counts.error = 0;
+  }
+}
+
 export function computeTestcaseStats(testcase: TestcaseEntry): TestcaseStats {
   const counts = {
     success: 0,
     failure: 0,
     error: 0,
     skipped: 0,
+    ignored: 0,
   };
   for (const job of testcase.jobs) {
     if (job.status in counts) {
       counts[job.status as keyof typeof counts] += 1;
     }
   }
+  moveIgnoredFailures(counts, testcase.ignored);
   return {
     ...counts,
     successRate: computeSuccessRate(counts),
@@ -84,6 +103,7 @@ export type GlobalTestsStats = {
   failure: number;
   error: number;
   skipped: number;
+  ignored: number;
   successRate: number;
 };
 export function computeGlobalStats(
@@ -94,6 +114,7 @@ export function computeGlobalStats(
     failure: 0,
     error: 0,
     skipped: 0,
+    ignored: 0,
   };
   for (const testcase of testcases) {
     for (const status of Object.keys(totals) as (keyof typeof totals)[]) {
@@ -102,7 +123,12 @@ export function computeGlobalStats(
   }
   return {
     testcases: testcases.length,
-    runs: totals.success + totals.failure + totals.error + totals.skipped,
+    runs:
+      totals.success +
+      totals.failure +
+      totals.error +
+      totals.skipped +
+      totals.ignored,
     ...totals,
     successRate: computeSuccessRate(totals),
   };
@@ -143,6 +169,7 @@ export function runsToStat(counts: {
   failure: number;
   error: number;
   skipped: number;
+  ignored: number;
 }): Record<string, IStat> {
   return {
     success: {
@@ -165,6 +192,11 @@ export function runsToStat(counts: {
       total: counts.error,
       label: "error",
     },
+    ignored: {
+      color: statusColorMap.ignored,
+      total: counts.ignored,
+      label: "ignored",
+    },
   };
 }
 
@@ -180,12 +212,24 @@ export function groupTestsStats(
 ): Record<string, Record<string, IStat>> {
   const countsByGroup: Record<
     string,
-    { success: number; failure: number; error: number; skipped: number }
+    {
+      success: number;
+      failure: number;
+      error: number;
+      skipped: number;
+      ignored: number;
+    }
   > = {};
   for (const testcase of testcases) {
     const groupName = testcase[groupKey];
     if (countsByGroup[groupName] === undefined) {
-      countsByGroup[groupName] = { success: 0, failure: 0, error: 0, skipped: 0 };
+      countsByGroup[groupName] = {
+        success: 0,
+        failure: 0,
+        error: 0,
+        skipped: 0,
+        ignored: 0,
+      };
     }
     const counts = countsByGroup[groupName];
     for (const status of Object.keys(counts) as (keyof typeof counts)[]) {
