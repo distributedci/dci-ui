@@ -6,7 +6,7 @@ import {
   ResponsiveContainer,
   type PieLabel,
 } from "recharts";
-import { type IStat } from "./jobStats";
+import { type IStat } from "analytics/jobsStats/jobStats";
 
 const CustomTooltip = ({
   active,
@@ -75,12 +75,14 @@ const CustomLabel: PieLabel = (props) => {
   );
 };
 
-export default function JobStatChart({
+export default function StatChart({
   name,
   stat,
+  itemLabel,
 }: {
   name: string;
   stat: Record<string, IStat>;
+  itemLabel: string;
 }) {
   const nbJobs = Object.values(stat).reduce((acc, status) => {
     acc += status.total;
@@ -110,7 +112,7 @@ export default function JobStatChart({
         </ResponsiveContainer>
       </div>
       <div className="text-center">
-        <div>{`${nbJobs} job${nbJobs > 1 ? "s" : ""}`} </div>
+        <div>{`${nbJobs} ${itemLabel}${nbJobs > 1 ? "s" : ""}`}</div>
         <div className="pf-v6-u-font-size-xl">{name}</div>
       </div>
     </div>

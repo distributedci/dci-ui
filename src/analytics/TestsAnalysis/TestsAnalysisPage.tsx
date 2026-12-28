@@ -22,93 +22,18 @@ import type {
 import {
   analyseTests,
   type TestcaseEntry,
-  type TestCaseResult,
-} from "./testsAnalysis";
-import { Table, Tbody, Td, Th, Thead, Tr } from "@patternfly/react-table";
+} from "analytics/tests/testsAnalysis";
 import {
-  chart_color_black_200,
-  chart_color_green_300,
-  chart_color_orange_200,
-  chart_color_red_orange_300,
-  chart_color_red_orange_400,
-} from "@patternfly/react-tokens";
+  JobsFlaskyGraph,
+  Legend,
+} from "analytics/tests/JobsFlaskyGraph";
+import { Table, Tbody, Td, Th, Thead, Tr } from "@patternfly/react-table";
 import ScreeshotNodeButton from "ui/ScreenshotNodeButton";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { Document } from "flexsearch";
 import { ExclamationTriangleIcon } from "@patternfly/react-icons";
 import { useDebounce } from "use-debounce";
 import { offsetAndLimitToPage, pageAndLimitToOffset } from "services/filters";
-import { sortByOldestFirst } from "services/sort";
-
-const statusColorMap: Record<TestCaseResult, string> = {
-  success: chart_color_green_300.var,
-  skipped: chart_color_orange_200.var,
-  failure: chart_color_red_orange_300.var,
-  error: chart_color_red_orange_400.var,
-  absent: chart_color_black_200.var,
-};
-
-function JobsFlaskyGraph({
-  testcase,
-  jobs,
-}: {
-  testcase: string;
-  jobs: TestcaseEntry["jobs"];
-}) {
-  return (
-    <div className="flex" style={{ gap: "1px" }}>
-      {sortByOldestFirst(jobs).map((job) => {
-        const title = `Job: ${job.id}\nStatus: ${job.status}\nCreated at: ${job.created_at}`;
-        return job.status === "absent" ? (
-          <div
-            key={job.id}
-            title={title}
-            style={{
-              flex: 1,
-              height: "20px",
-              backgroundColor: statusColorMap.absent,
-            }}
-          />
-        ) : (
-          <Link
-            key={job.id}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={title}
-            to={`/jobs/${job.id}/tests/${job.fileId}?testcase=${testcase}`}
-            style={{
-              flex: 1,
-              height: "20px",
-              backgroundColor:
-                statusColorMap[job.status] || statusColorMap.absent,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function Legend() {
-  return (
-    <div className="flex" style={{ gap: "1px" }}>
-      {Object.keys(statusColorMap).map((colorKey) => (
-        <div
-          key={colorKey}
-          style={{
-            padding: "0 .2em",
-            flex: 1,
-            fontSize: "12px",
-            backgroundColor: statusColorMap[colorKey as TestCaseResult],
-            textAlign: "center",
-          }}
-        >
-          {colorKey}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 type SearchItem = { id: string; search: string };
 
@@ -361,9 +286,6 @@ export default function TestsAnalysisPage() {
         onSearch={getTests}
         isLoading={isFetching}
         data={data}
-        initialSearches={{
-          limit: 10,
-        }}
       />
       <TestingTrend
         isLoading={isLoading}

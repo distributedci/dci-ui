@@ -1,5 +1,10 @@
 import type { IAnalyticsTestsJob } from "types";
-import { analyseTests } from "./testsAnalysis";
+import {
+  analyseTests,
+  buildTestcaseJobsQuery,
+  getPropertyValues,
+  parseTestcaseId,
+} from "./testsAnalysis";
 import { analyticsTwoJobs } from "analytics/analyticsTestData";
 
 describe("getTestingTrend", () => {
@@ -70,6 +75,9 @@ describe("getTestingTrend", () => {
         filename: "test 2",
         name: "testcase 1",
         id: "testsuite|test 2|class1|testcase 1",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         jobs: [
           {
             id: analyticsTwoJobs[0].id,
@@ -88,6 +96,9 @@ describe("getTestingTrend", () => {
       {
         testsuiteName: "testsuite",
         id: "testsuite|test 2|class1|testcase 2",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 2",
@@ -143,6 +154,9 @@ describe("getTestingTrend", () => {
       {
         testsuiteName: "testsuite",
         id: "testsuite|test 2|class1|testcase 1",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -225,6 +239,9 @@ describe("getTestingTrend", () => {
       {
         testsuiteName: "testsuite1",
         id: "testsuite1|test 1|class1|testcase 1",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 1",
         name: "testcase 1",
@@ -246,6 +263,9 @@ describe("getTestingTrend", () => {
       {
         testsuiteName: "testsuite1",
         id: "testsuite1|test 2|class1|testcase 1",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -267,6 +287,9 @@ describe("getTestingTrend", () => {
       {
         testsuiteName: "testsuite2",
         id: "testsuite2|test 2|class1|testcase 1",
+        tickets: [],
+        defectTypes: [],
+        ignored: false,
         classname: "class1",
         filename: "test 2",
         name: "testcase 1",
@@ -286,5 +309,180 @@ describe("getTestingTrend", () => {
         ],
       },
     ]);
+  });
+});
+
+describe("parseTestcaseId", () => {
+  test("parse a test case id", () => {
+    expect(parseTestcaseId("testsuite|test 2|class1|testcase 1")).toEqual({
+      testsuiteName: "testsuite",
+      filename: "test 2",
+      classname: "class1",
+      name: "testcase 1",
+    });
+  });
+
+  test("parse a test case id with an empty class name", () => {
+    expect(
+      parseTestcaseId(
+        "du_robustness_basic_sanity_10|du_robustness_10_times||test_nto_profiles",
+      ),
+    ).toEqual({
+      testsuiteName: "du_robustness_basic_sanity_10",
+      filename: "du_robustness_10_times",
+      classname: "",
+      name: "test_nto_profiles",
+    });
+  });
+
+  test("parse a test case id with a | in the file name", () => {
+    expect(parseTestcaseId("testsuite|test|2|class1|testcase 1")).toEqual({
+      testsuiteName: "testsuite",
+      filename: "test|2",
+      classname: "class1",
+      name: "testcase 1",
+    });
+  });
+
+  test("invalid test case id", () => {
+    expect(parseTestcaseId("")).toBeNull();
+    expect(parseTestcaseId("testsuite|class1|testcase 1")).toBeNull();
+  });
+});
+
+describe("buildTestcaseJobsQuery", () => {
+  const identity = parseTestcaseId("testsuite|test 2|class1|testcase 1")!;
+
+  test("query without user query", () => {
+    expect(buildTestcaseJobsQuery("", identity)).toEqual(
+      "(tests.name='test 2') and (tests.testsuites.name='testsuite') and (tests.testsuites.testcases.classname='class1') and (tests.testsuites.testcases.name='testcase 1')",
+    );
+  });
+
+  test("combine the user query with the test case filter", () => {
+    expect(
+      buildTestcaseJobsQuery(
+        "(topic.name='OCP') and (status='success')",
+        identity,
+      ),
+    ).toEqual(
+      "((topic.name='OCP') and (status='success')) and ((tests.name='test 2') and (tests.testsuites.name='testsuite') and (tests.testsuites.testcases.classname='class1') and (tests.testsuites.testcases.name='testcase 1'))",
+    );
+  });
+
+  test("identity with a single quote cannot be filtered", () => {
+    expect(
+      buildTestcaseJobsQuery("", { ...identity, name: "it's broken" }),
+    ).toBeNull();
+  });
+});
+
+describe("getPropertyValues", () => {
+  test("extract the values of the given property", () => {
+    expect(
+      getPropertyValues(
+        [
+          { name: "ticket", value: "DCI-1234" },
+          { name: "defect-type", value: "product" },
+          { name: "ticket", value: "" },
+        ],
+        "ticket",
+      ),
+    ).toEqual(["DCI-1234"]);
+  });
+
+  test("no properties", () => {
+    expect(getPropertyValues(undefined, "ticket")).toEqual([]);
+  });
+});
+
+describe("analyseTests with tickets", () => {
+  test("collect the unique tickets of a test case across jobs", () => {
+    const jobs: IAnalyticsTestsJob[] = [
+      {
+        ...analyticsTwoJobs[1],
+        tests: [
+          {
+            file_id: "f1",
+            name: "test 2",
+            testsuites: [
+              {
+                name: "testsuite",
+                testcases: [
+                  {
+                    action: "failure",
+                    classname: "class1",
+                    name: "testcase 1",
+                    properties: [{ name: "ticket", value: "DCI-1234" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        ...analyticsTwoJobs[0],
+        tests: [
+          {
+            file_id: "f2",
+            name: "test 2",
+            testsuites: [
+              {
+                name: "testsuite",
+                testcases: [
+                  {
+                    action: "failure",
+                    classname: "class1",
+                    name: "testcase 1",
+                    properties: [
+                      { name: "ticket", value: "DCI-1234" },
+                      { name: "ticket", value: "DCI-5678" },
+                      { name: "defect-type", value: "product" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const [testcase] = analyseTests(jobs);
+    expect(testcase.tickets.sort()).toEqual(["DCI-1234", "DCI-5678"]);
+    expect(testcase.defectTypes).toEqual(["product"]);
+  });
+});
+
+describe("analyseTests with ignored test cases", () => {
+  test("mark a test case with a non empty ignored property as ignored", () => {
+    const jobs: IAnalyticsTestsJob[] = [
+      {
+        ...analyticsTwoJobs[1],
+        tests: [
+          {
+            file_id: "f1",
+            name: "test 2",
+            testsuites: [
+              {
+                name: "testsuite",
+                testcases: [
+                  {
+                    action: "failure",
+                    classname: "class1",
+                    name: "testcase 1",
+                    properties: [{ name: "ignored", value: "true" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const [testcase] = analyseTests(jobs);
+    expect(testcase.ignored).toBe(true);
   });
 });

@@ -22,6 +22,8 @@ import JunitComparisonPage from "analytics/JunitComparison/JunitComparisonPage";
 import PipelinesPage from "analytics/Pipelines/PipelinesPage";
 import KeyValuesPage from "analytics/KeyValues/KeyValuesPage";
 import TestsAnalysisPage from "analytics/TestsAnalysis/TestsAnalysisPage";
+import TestsExplorerPage from "analytics/TestsExplorer/TestsExplorerPage";
+import TestsExplorerTestcasePage from "analytics/TestsExplorer/TestsExplorerTestcasePage";
 import JobsPage from "jobs/JobsPage";
 import JobPage from "jobs/job/JobPage";
 import JobStatesPage from "jobs/job/jobStates/JobStatesPage";
@@ -87,6 +89,13 @@ export default function App() {
                   element={<RedirectPage to="/analytics/tests" replace />}
                 />
                 <Route path="tests" element={<TestsAnalysisPage />} />
+                <Route path="tests_explorer">
+                  <Route index element={<TestsExplorerPage />} />
+                  <Route
+                    path=":testcase_id"
+                    element={<TestsExplorerTestcasePage />}
+                  />
+                </Route>
               </Route>
               <Route path="jobs">
                 <Route index element={<JobsPage />} />

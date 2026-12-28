@@ -1,5 +1,8 @@
 import React, { type JSX, type PropsWithChildren } from "react";
-import { MemoryRouter } from "react-router";
+import {
+  MemoryRouter,
+  type InitialEntry,
+} from "react-router";
 import { Provider } from "react-redux";
 import { render as renderTL, type RenderOptions } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,7 +13,7 @@ import { setupStore, type AppStore, type RootState } from "store";
 interface ExtendedRenderOptions extends Omit<RenderOptions, "queries"> {
   preloadedState?: Partial<RootState>;
   store?: AppStore;
-  initialEntries?: string[];
+  initialEntries?: InitialEntry[];
 }
 
 export function renderWithProviders(
