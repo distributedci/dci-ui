@@ -66,7 +66,7 @@ describe("TestsExplorerTable", () => {
   });
 
   test("displays the global stats of the displayed test cases", () => {
-    renderWithProviders(<TestsExplorerTable tests={tests} />);
+    const { container } = renderWithProviders(<TestsExplorerTable tests={tests} />);
 
     expect(screen.getByText("Test cases")).toBeInTheDocument();
     // 2 test cases, 4 runs: 1 success, 3 failures
@@ -75,6 +75,8 @@ describe("TestsExplorerTable", () => {
     expect(screen.getByText("4 runs")).toBeInTheDocument();
     // the description list term and the table column header
     expect(screen.getAllByText("Ignored")).toHaveLength(2);
+    // the page navigator is displayed at the top and at the bottom
+    expect(container.querySelectorAll(".pf-v6-c-pagination")).toHaveLength(2);
   });
 
   test("moves the failures of an ignored test case out of the failed counts", () => {

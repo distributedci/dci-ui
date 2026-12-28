@@ -302,6 +302,8 @@ export function TestsExplorerTable({
         <Card className="pf-v6-u-mt-md">
           <CardBody style={{ overflowX: "auto" }}>
             <Pagination
+              variant="top"
+              widgetId="tests-explorer-pagination"
               perPage={pagination.limit}
               page={offsetAndLimitToPage(pagination.offset, pagination.limit)}
               itemCount={sortedTests.length}
@@ -397,6 +399,22 @@ export function TestsExplorerTable({
                 )}
               </Tbody>
             </Table>
+            <Pagination
+              variant="bottom"
+              widgetId="tests-explorer-pagination"
+              perPage={pagination.limit}
+              page={offsetAndLimitToPage(pagination.offset, pagination.limit)}
+              itemCount={sortedTests.length}
+              onSetPage={(_, newPage) => {
+                setPagination({
+                  ...pagination,
+                  offset: pageAndLimitToOffset(newPage, pagination.limit),
+                });
+              }}
+              onPerPageSelect={(_, newPerPage) => {
+                setPagination({ ...pagination, limit: newPerPage });
+              }}
+            />
           </CardBody>
         </Card>
       </div>
