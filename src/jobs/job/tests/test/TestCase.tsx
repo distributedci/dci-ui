@@ -40,9 +40,15 @@ export function getTicketUrl(ticket: string): string {
   return `https://redhat.atlassian.net/browse/${ticket}`;
 }
 
+export function isIgnoredTest(testcase: ITestCase): boolean {
+  const ignored = getTestCaseProperty(testcase, "ignored");
+  return ignored !== null && ignored !== "";
+}
+
 export function countTrackedTests(testcases: ITestCase[]): number {
   return testcases.filter(
     (testcase) =>
+      !isIgnoredTest(testcase) &&
       (testcase.action === "failure" || testcase.action === "error") &&
       getTestCaseProperty(testcase, "ticket") !== null,
   ).length;
@@ -102,7 +108,20 @@ export function TestCaseTicket({ testcase }: { testcase: ITestCase }) {
   return null;
 }
 
-function TestCaseIcon({ action }: { action: ITestCaseActionType }) {
+function TestCaseIcon({
+  action,
+  ignored,
+}: {
+  action: ITestCaseActionType;
+  ignored: boolean;
+}) {
+  if (ignored && (action === "failure" || action === "error")) {
+    return (
+      <Label isCompact color="yellow">
+        Ignored
+      </Label>
+    );
+  }
   switch (action) {
     case "skipped":
       return (
@@ -224,7 +243,7 @@ export default function TestCase({
           <TestCaseState state={testcase.state} />
         </Td>
         <Td textCenter modifier="fitContent">
-          <TestCaseIcon action={testcase.action} />
+          <TestCaseIcon action={testcase.action} ignored={isIgnoredTest(testcase)} />
         </Td>
         <Td textCenter modifier="fitContent">
           <Label isCompact title={`${testcase.time} seconds`}>

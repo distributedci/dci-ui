@@ -1,5 +1,6 @@
 import { render } from "__tests__/renders";
 import TestCase, {
+  isIgnoredTest,
   getTestCaseProperty,
   getTicketUrl,
   countTrackedTests,
@@ -136,4 +137,50 @@ test("Should display the ticket column in a test case row", () => {
       'a[href="https://redhat.atlassian.net/browse/TEST-1"]',
     ),
   ).not.toBeNull();
+});
+
+test.each([
+  [[{ name: "ignored", value: "true" }], true],
+  [[{ name: "ignored", value: "expected flaky test" }], true],
+  [[{ name: "ignored", value: "" }], false],
+  [[], false],
+  [[{ name: "ticket", value: "TEST-1" }], false],
+])("isIgnoredTest with %j returns %s", (properties, expected) => {
+  const testcase = buildTestCase(properties);
+  expect(isIgnoredTest(testcase)).toBe(expected);
+});
+
+test.each([
+  [[{ name: "ticket", value: "TEST-1" }], 1],
+  [
+    [
+      { name: "ticket", value: "TEST-1" },
+      { name: "ignored", value: "true" },
+    ],
+    0,
+  ],
+])(
+  "countTrackedTests excludes the ignored tests with %j, expecting %s",
+  (properties, expected) => {
+    const testcase = buildTestCase(properties);
+    expect(countTrackedTests([testcase])).toBe(expected);
+  },
+);
+
+test("an ignored test case displays a yellow Ignored label instead of Failure", () => {
+  const { container } = render(
+    <Table>
+      <Tbody>
+        <TestCase
+          testcase={buildTestCase([
+            { name: "ignored", value: "true" },
+          ])}
+          index={0}
+          expand={() => undefined}
+        />
+      </Tbody>
+    </Table>,
+  );
+  expect(container.querySelector(".pf-m-yellow")).toHaveTextContent("Ignored");
+  expect(container.querySelector(".pf-m-red")).toBeNull();
 });

@@ -62,8 +62,21 @@ const junit: IGetJunitTestSuites = {
           type: "junit",
           value: "",
         },
+        {
+          action: "failure",
+          state: "UNCHANGED",
+          classname: "myclass",
+          message: null,
+          name: "test_failed_ignored",
+          properties: [{ name: "ignored", value: "true" }],
+          stderr: null,
+          stdout: null,
+          time: 10,
+          type: "junit",
+          value: "",
+        },
       ],
-      tests: 3,
+      tests: 4,
       time: 30,
       properties: [],
     },
@@ -77,4 +90,20 @@ test("Should display a Tracked box with the number of failed tests with a ticket
     .parentElement!;
   expect(within(trackedBox).getByText("1")).toBeInTheDocument();
   expect(await findByText("test_failed_with_ticket")).toBeInTheDocument();
+});
+
+test("Should exclude the ignored test cases from the failed tests count", async () => {
+  const { findAllByText } = renderWithProviders(<TestSuites junit={junit} />);
+
+  const failedBox = (await findAllByText("Failed"))[0].closest("div")!
+    .parentElement!;
+  // 3 failures in the junit file but one is ignored
+  expect(within(failedBox).getByText("2")).toBeInTheDocument();
+
+  // the summary box and the yellow label of the ignored test case row
+  const ignoredElements = await findAllByText("Ignored");
+  expect(ignoredElements).toHaveLength(2);
+  const ignoredBox = ignoredElements[0].closest("div")!.parentElement!;
+  expect(within(ignoredBox).getByText("1")).toBeInTheDocument();
+  expect(await findAllByText("test_failed_ignored")).toHaveLength(1);
 });
