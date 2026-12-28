@@ -18,11 +18,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useLazyGetAnalyticsTestsJobsQuery } from "analytics/analyticsApi";
 import AnalyticsToolbar from "analytics/toolbar/AnalyticsToolbar";
-import { analyseTests, buildTestcaseJobsQuery, parseTestcaseId } from "analytics/tests/testsAnalysis";
+import {
+  analyseTests,
+  buildTestcaseJobsQuery,
+  parseTestcaseId,
+} from "analytics/tests/testsAnalysis";
 import {
   JobsFlaskyGraph,
   Legend,
   StatusChip,
+  StatusCount,
 } from "analytics/tests/JobsFlaskyGraph";
 import {
   formatSuccessRate,
@@ -31,11 +36,7 @@ import {
 } from "analytics/tests/testsExplorer";
 import { TestcaseTickets } from "analytics/tests/TestcaseTickets";
 import { groupByKeys, groupByKeysWithLabel } from "types";
-import type {
-  AnalyticsToolbarSearch,
-  IAnalyticsJob,
-  IGroupByKey,
-} from "types";
+import type { AnalyticsToolbarSearch, IAnalyticsJob, IGroupByKey } from "types";
 import Select from "ui/form/Select";
 import { sort } from "services/sort";
 import StatChart from "analytics/StatChart";
@@ -139,19 +140,19 @@ export function TestcaseDetails({
               </DescriptionListDescription>
               <DescriptionListTerm>Success</DescriptionListTerm>
               <DescriptionListDescription>
-                {testcase.stats.success}
+                <StatusCount status="success" total={testcase.stats.success} />
               </DescriptionListDescription>
               <DescriptionListTerm>Failure</DescriptionListTerm>
               <DescriptionListDescription>
-                {testcase.stats.failure}
+                <StatusCount status="failure" total={testcase.stats.failure} />
               </DescriptionListDescription>
               <DescriptionListTerm>Error</DescriptionListTerm>
               <DescriptionListDescription>
-                {testcase.stats.error}
+                <StatusCount status="error" total={testcase.stats.error} />
               </DescriptionListDescription>
               <DescriptionListTerm>Skipped</DescriptionListTerm>
               <DescriptionListDescription>
-                {testcase.stats.skipped}
+                <StatusCount status="skipped" total={testcase.stats.skipped} />
               </DescriptionListDescription>
               <DescriptionListTerm>Success rate</DescriptionListTerm>
               <DescriptionListDescription>
@@ -161,9 +162,10 @@ export function TestcaseDetails({
                 <>
                   <DescriptionListTerm>Ignored</DescriptionListTerm>
                   <DescriptionListDescription>
-                    <Label isCompact color="yellow">
-                      {testcase.stats.ignored}
-                    </Label>
+                    <StatusCount
+                      status="ignored"
+                      total={testcase.stats.ignored}
+                    />
                   </DescriptionListDescription>
                 </>
               )}
@@ -223,7 +225,9 @@ export default function TestsExplorerTestcasePage() {
     // restrict the jobs to the ones executing this test case
     const identity = parseTestcaseId(testcaseId);
     const testcaseQuery =
-      identity === null ? values.query : buildTestcaseJobsQuery(values.query, identity) ?? values.query;
+      identity === null
+        ? values.query
+        : (buildTestcaseJobsQuery(values.query, identity) ?? values.query);
     if (testcaseQuery !== "") {
       getAnalyticsTestsJobsQuery({ ...values, query: testcaseQuery });
     }

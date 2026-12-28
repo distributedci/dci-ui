@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Label, LabelColor } from "@patternfly/react-core";
 import {
   chart_color_black_200,
   chart_color_green_300,
@@ -79,6 +80,34 @@ export function StatusChip({ status }: { status: TestcaseStatusKey }) {
     >
       {status}
     </span>
+  );
+}
+
+const statusLabelColors: Record<TestcaseStatusKey, LabelColor> = {
+  success: LabelColor.green,
+  skipped: LabelColor.orange,
+  failure: LabelColor.red,
+  error: LabelColor.red,
+  absent: LabelColor.grey,
+  ignored: LabelColor.yellow,
+};
+
+// display a number of runs with the color of their status, like the per job
+// test case page. A count of 0 is displayed as a plain number.
+export function StatusCount({
+  status,
+  total,
+}: {
+  status: TestcaseStatusKey;
+  total: number;
+}) {
+  if (total === 0) {
+    return <span>{total}</span>;
+  }
+  return (
+    <Label isCompact color={statusLabelColors[status]}>
+      {total}
+    </Label>
   );
 }
 

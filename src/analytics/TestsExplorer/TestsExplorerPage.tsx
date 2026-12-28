@@ -48,16 +48,18 @@ import {
 } from "analytics/tests/testsExplorer";
 import StatChart from "analytics/StatChart";
 import { TestcaseTickets } from "analytics/tests/TestcaseTickets";
+import { StatusCount } from "analytics/tests/JobsFlaskyGraph";
 import Select from "ui/form/Select";
 import { sort } from "services/sort";
 import type { AnalyticsToolbarSearch } from "types";
 
-const testcaseGroupKeys: { value: "all" | TestcaseGroupKey; label: string }[] = [
-  { value: "all", label: "All test cases" },
-  { value: "testsuiteName", label: "Test suite" },
-  { value: "filename", label: "File name" },
-  { value: "classname", label: "Class name" },
-];
+const testcaseGroupKeys: { value: "all" | TestcaseGroupKey; label: string }[] =
+  [
+    { value: "all", label: "All test cases" },
+    { value: "testsuiteName", label: "Test suite" },
+    { value: "filename", label: "File name" },
+    { value: "classname", label: "Class name" },
+  ];
 
 const columns: { key: TestcaseSortKey; title: string }[] = [
   { key: "name", title: "Test case" },
@@ -97,10 +99,7 @@ function GlobalStats({ tests }: { tests: TestcaseAggregateEntry[] }) {
     (searchParams.get("testsGroupBy") as "all" | TestcaseGroupKey) || "all",
   );
   const stats = useMemo(() => computeGlobalStats(tests), [tests]);
-  const trackedFailures = useMemo(
-    () => computeTrackedFailures(tests),
-    [tests],
-  );
+  const trackedFailures = useMemo(() => computeTrackedFailures(tests), [tests]);
 
   useEffect(() => {
     const newParams = new URLSearchParams(searchParams);
@@ -145,25 +144,23 @@ function GlobalStats({ tests }: { tests: TestcaseAggregateEntry[] }) {
                 </DescriptionListDescription>
                 <DescriptionListTerm>Success</DescriptionListTerm>
                 <DescriptionListDescription>
-                  {stats.success}
+                  <StatusCount status="success" total={stats.success} />
                 </DescriptionListDescription>
                 <DescriptionListTerm>Failure</DescriptionListTerm>
                 <DescriptionListDescription>
-                  {stats.failure}
+                  <StatusCount status="failure" total={stats.failure} />
                 </DescriptionListDescription>
                 <DescriptionListTerm>Error</DescriptionListTerm>
                 <DescriptionListDescription>
-                  {stats.error}
+                  <StatusCount status="error" total={stats.error} />
                 </DescriptionListDescription>
                 <DescriptionListTerm>Skipped</DescriptionListTerm>
                 <DescriptionListDescription>
-                  {stats.skipped}
+                  <StatusCount status="skipped" total={stats.skipped} />
                 </DescriptionListDescription>
                 <DescriptionListTerm>Ignored</DescriptionListTerm>
                 <DescriptionListDescription>
-                  <Label isCompact color="yellow">
-                    {stats.ignored}
-                  </Label>
+                  <StatusCount status="ignored" total={stats.ignored} />
                 </DescriptionListDescription>
                 <DescriptionListTerm>Success rate</DescriptionListTerm>
                 <DescriptionListDescription>
@@ -182,9 +179,7 @@ function GlobalStats({ tests }: { tests: TestcaseAggregateEntry[] }) {
                 <Select
                   onSelect={(selection) => {
                     if (selection) {
-                      setGroupKey(
-                        selection.value as "all" | TestcaseGroupKey,
-                      );
+                      setGroupKey(selection.value as "all" | TestcaseGroupKey);
                     }
                   }}
                   item={{
@@ -347,16 +342,35 @@ export function TestsExplorerTable({
                     <Td dataLabel="Test suite">{testcase.testsuiteName}</Td>
                     <Td dataLabel="File name">{testcase.filename}</Td>
                     <Td dataLabel="Class name">{testcase.classname}</Td>
-                    <Td dataLabel="Success">{testcase.stats.success}</Td>
-                    <Td dataLabel="Failure">{testcase.stats.failure}</Td>
-                    <Td dataLabel="Error">{testcase.stats.error}</Td>
-                    <Td dataLabel="Skipped">{testcase.stats.skipped}</Td>
+                    <Td dataLabel="Success">
+                      <StatusCount
+                        status="success"
+                        total={testcase.stats.success}
+                      />
+                    </Td>
+                    <Td dataLabel="Failure">
+                      <StatusCount
+                        status="failure"
+                        total={testcase.stats.failure}
+                      />
+                    </Td>
+                    <Td dataLabel="Error">
+                      <StatusCount
+                        status="error"
+                        total={testcase.stats.error}
+                      />
+                    </Td>
+                    <Td dataLabel="Skipped">
+                      <StatusCount
+                        status="skipped"
+                        total={testcase.stats.skipped}
+                      />
+                    </Td>
                     <Td dataLabel="Ignored">
-                      {testcase.stats.ignored > 0 && (
-                        <Label isCompact color="yellow">
-                          {testcase.stats.ignored}
-                        </Label>
-                      )}
+                      <StatusCount
+                        status="ignored"
+                        total={testcase.stats.ignored}
+                      />
                     </Td>
                     <Td dataLabel="Success rate">
                       {formatSuccessRate(testcase.stats.successRate)}
