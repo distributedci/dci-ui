@@ -12,7 +12,11 @@ import type {
   ITestCaseActionType,
 } from "types";
 import { Table, Thead, Tr, Th, Tbody, Td } from "@patternfly/react-table";
-import TestCase, { TestCaseState } from "./TestCase";
+import TestCase, {
+  TestCaseState,
+  countTrackedTests,
+  isIgnoredTest,
+} from "./TestCase";
 import { InfoCircleIcon } from "@patternfly/react-icons";
 import { Link, useSearchParams } from "react-router";
 import { useState } from "react";
@@ -21,14 +25,20 @@ import {
   t_global_color_nonstatus_orange_default,
   t_global_color_nonstatus_red_default,
   t_global_color_nonstatus_blue_default,
+  t_global_color_nonstatus_yellow_200,
   t_global_text_color_nonstatus_on_blue_default,
   t_global_border_color_nonstatus_blue_default,
   t_global_text_color_nonstatus_on_green_default,
   t_global_text_color_nonstatus_on_orange_default,
   t_global_text_color_nonstatus_on_red_default,
+  t_global_text_color_nonstatus_on_yellow_default,
   t_global_border_color_nonstatus_green_default,
   t_global_border_color_nonstatus_red_default,
   t_global_border_color_nonstatus_orange_default,
+  t_global_border_color_nonstatus_yellow_default,
+  t_global_color_nonstatus_purple_default,
+  t_global_border_color_nonstatus_purple_default,
+  t_global_text_color_nonstatus_on_purple_default,
 } from "@patternfly/react-tokens";
 
 interface TestsCasesProps {
@@ -42,7 +52,7 @@ const testscaseActions: { [key in ITestCaseActionType]: number } = {
   success: 3,
 };
 
-type Color = "blue" | "green" | "orange" | "red";
+type Color = "blue" | "green" | "orange" | "red" | "purple" | "yellow";
 
 function SummaryItem({
   title,
@@ -73,6 +83,16 @@ function SummaryItem({
       backgroundColor: t_global_color_nonstatus_orange_default.var,
       borderColor: t_global_border_color_nonstatus_orange_default.var,
       color: t_global_text_color_nonstatus_on_orange_default.var,
+    },
+    purple: {
+      backgroundColor: t_global_color_nonstatus_purple_default.var,
+      borderColor: t_global_border_color_nonstatus_purple_default.var,
+      color: t_global_text_color_nonstatus_on_purple_default.var,
+    },
+    yellow: {
+      backgroundColor: t_global_color_nonstatus_yellow_200.var,
+      borderColor: t_global_border_color_nonstatus_yellow_default.var,
+      color: t_global_text_color_nonstatus_on_yellow_default.var,
     },
   };
   return (
@@ -171,6 +191,9 @@ function TestCases({
           </Th>
           <Th modifier="fitContent">Class name</Th>
           <Th>Type</Th>
+          <Th textCenter modifier="fitContent">
+            Ticket
+          </Th>
         </Tr>
       </Thead>
       {testcases
@@ -254,18 +277,42 @@ export default function TestSuites({ junit }: TestsCasesProps) {
             <FlexItem>
               <SummaryItem
                 title="Failed"
-                value={testsuite.failures}
+                value={testsuite.testcases.filter(
+                  (testcase) =>
+                    testcase.action === "failure" && !isIgnoredTest(testcase),
+                ).length}
                 color="red"
               />
             </FlexItem>
             <FlexItem>
-              <SummaryItem title="Error" value={testsuite.errors} color="red" />
+              <SummaryItem
+                title="Error"
+                value={testsuite.testcases.filter(
+                  (testcase) =>
+                    testcase.action === "error" && !isIgnoredTest(testcase),
+                ).length}
+                color="red"
+              />
             </FlexItem>
             <FlexItem>
               <SummaryItem
                 title="Skipped"
                 value={testsuite.skipped}
                 color="orange"
+              />
+            </FlexItem>
+            <FlexItem>
+              <SummaryItem
+                title="Ignored"
+                value={testsuite.testcases.filter(isIgnoredTest).length}
+                color="yellow"
+              />
+            </FlexItem>
+            <FlexItem>
+              <SummaryItem
+                title="Tracked"
+                value={countTrackedTests(testsuite.testcases)}
+                color="purple"
               />
             </FlexItem>
           </Flex>

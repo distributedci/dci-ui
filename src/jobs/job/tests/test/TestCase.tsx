@@ -13,6 +13,10 @@ import {
   ThumbsUpIcon,
   TrashIcon,
   WarningTriangleIcon,
+  BugIcon,
+  ClusterIcon,
+  ExternalLinkAltIcon,
+  RobotIcon,
 } from "@patternfly/react-icons";
 import { Tbody, Td, Tr } from "@patternfly/react-table";
 import { humanizeDuration } from "services/date";
@@ -24,7 +28,100 @@ import type {
 } from "types";
 import { CopyButton } from "ui";
 
-function TestCaseIcon({ action }: { action: ITestCaseActionType }) {
+export function getTestCaseProperty(
+  testcase: ITestCase,
+  propertyName: string,
+): string | null {
+  const property = testcase.properties.find((p) => p.name === propertyName);
+  return property ? property.value : null;
+}
+
+export function getTicketUrl(ticket: string): string {
+  return `https://redhat.atlassian.net/browse/${ticket}`;
+}
+
+export function isIgnoredTest(testcase: ITestCase): boolean {
+  const ignored = getTestCaseProperty(testcase, "ignored");
+  return ignored !== null && ignored !== "";
+}
+
+export function countTrackedTests(testcases: ITestCase[]): number {
+  return testcases.filter(
+    (testcase) =>
+      !isIgnoredTest(testcase) &&
+      (testcase.action === "failure" || testcase.action === "error") &&
+      getTestCaseProperty(testcase, "ticket") !== null,
+  ).length;
+}
+
+const defectTypes: Record<
+  string,
+  { icon: React.ReactNode; color: "red" | "orange" | "blue"; label: string }
+> = {
+  product: { icon: <BugIcon />, color: "red", label: "Product defect" },
+  environment: {
+    icon: <ClusterIcon />,
+    color: "orange",
+    label: "Environment issue",
+  },
+  automation: {
+    icon: <RobotIcon />,
+    color: "blue",
+    label: "Automation issue",
+  },
+};
+
+export function TestCaseTicket({ testcase }: { testcase: ITestCase }) {
+  const ticket = getTestCaseProperty(testcase, "ticket");
+  const defectType = getTestCaseProperty(testcase, "defect-type");
+  const knownDefectType = defectType ? defectTypes[defectType] : undefined;
+  if (ticket) {
+    return (
+      <a
+        href={getTicketUrl(ticket)}
+        target="_blank"
+        rel="noreferrer"
+        title={knownDefectType ? `${knownDefectType.label} - ${ticket}` : ticket}
+      >
+        <Label
+          isCompact
+          icon={knownDefectType ? knownDefectType.icon : <ExternalLinkAltIcon />}
+          color={knownDefectType ? knownDefectType.color : "grey"}
+        >
+          {ticket}
+        </Label>
+      </a>
+    );
+  }
+  if (defectType) {
+    return (
+      <Label
+        isCompact
+        icon={knownDefectType ? knownDefectType.icon : undefined}
+        color={knownDefectType ? knownDefectType.color : "grey"}
+        title={knownDefectType ? knownDefectType.label : defectType}
+      >
+        {defectType}
+      </Label>
+    );
+  }
+  return null;
+}
+
+function TestCaseIcon({
+  action,
+  ignored,
+}: {
+  action: ITestCaseActionType;
+  ignored: boolean;
+}) {
+  if (ignored && (action === "failure" || action === "error")) {
+    return (
+      <Label isCompact color="yellow">
+        Ignored
+      </Label>
+    );
+  }
   switch (action) {
     case "skipped":
       return (
@@ -146,7 +243,7 @@ export default function TestCase({
           <TestCaseState state={testcase.state} />
         </Td>
         <Td textCenter modifier="fitContent">
-          <TestCaseIcon action={testcase.action} />
+          <TestCaseIcon action={testcase.action} ignored={isIgnoredTest(testcase)} />
         </Td>
         <Td textCenter modifier="fitContent">
           <Label isCompact title={`${testcase.time} seconds`}>
@@ -155,6 +252,9 @@ export default function TestCase({
         </Td>
         <Td modifier="fitContent">{testcase.classname}</Td>
         <Td>{testcase.type}</Td>
+        <Td textCenter modifier="fitContent">
+          <TestCaseTicket testcase={testcase} />
+        </Td>
       </Tr>
       <Tr isExpanded={isExpanded}>
         <Td></Td>

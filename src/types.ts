@@ -179,12 +179,18 @@ export type ITestCaseActionState =
   | "REMOVED"
   | "ADDED";
 
+export interface ITestCaseProperty {
+  name: string;
+  value: string;
+}
+
 export interface ITestCase {
   action: ITestCaseActionType;
   state: ITestCaseActionState;
   classname: string;
   message: string | null;
   name: string;
+  properties: ITestCaseProperty[];
   stderr: string | null;
   stdout: string | null;
   time: number;
@@ -207,7 +213,7 @@ interface ITestSuite {
   testcases: ITestCase[];
   tests: number;
   time: number;
-  properties: { name: string; value: string }[];
+  properties: ITestCaseProperty[];
 }
 
 export interface IGetJunitTestSuites {
