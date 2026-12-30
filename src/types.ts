@@ -507,6 +507,7 @@ export interface IGetRemotecis extends BaseListResponse {
 }
 
 export interface Filters {
+  organization_name?: string | null;
   limit: number;
   offset: number;
   sort: string;
@@ -530,6 +531,7 @@ export interface Filters {
 
 export type WhereFilters = Pick<
   Filters,
+  | "organization_name"
   | "name"
   | "display_name"
   | "team_id"

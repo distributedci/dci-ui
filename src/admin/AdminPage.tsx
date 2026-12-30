@@ -52,6 +52,25 @@ export default function AdminPage() {
             </CardBody>
           </Card>
         </GalleryItem>
+        <GalleryItem>
+          <Card isCompact>
+            <CardTitle>
+              <Link to="/admin/webhooks">GitHub webhooks</Link>
+            </CardTitle>
+            <CardBody>
+              Manage GitHub repository and organization webhooks and their
+              secrets.
+            </CardBody>
+          </Card>
+        </GalleryItem>
+        <GalleryItem>
+          <Card isCompact>
+            <CardTitle>
+              <Link to="/admin/event-permissions">Event permissions</Link>
+            </CardTitle>
+            <CardBody>Manage the events each remoteci can receive.</CardBody>
+          </Card>
+        </GalleryItem>
         {currentUser.isSuperAdmin && (
           <Fragment>
             <GalleryItem>
